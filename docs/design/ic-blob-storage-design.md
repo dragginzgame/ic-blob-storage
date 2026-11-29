@@ -1064,7 +1064,7 @@ When a contract changes, replace its old description and retire superseded paths
 in the same coherent change. This document should describe the selected design;
 it should not accumulate every experiment and version-specific workaround.
 
-After **every successful push**, perform the scoped [architecture check](../../AGENTS.md#architecture-check-after-every-push)
+After **every successful push**, perform the scoped [architecture check](../../AGENTS.md#post-push-review-focus)
 before delivery handoff. Inspect what remains around the changed owners as well
 as what was added: duplicate decisions, unused layers, speculative configuration
 and superseded paths must not quietly accumulate. Explain justified retention

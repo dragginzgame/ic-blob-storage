@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.116.1] - Unreleased
+
+### 📦 Dependencies
+
+- Both Cargo workspaces select IC Wire and IC Wire Derive 0.34.1 and
+  Platform Runtime 0.23.29. Qualification selects Testkit 0.110.7.
+
+### 🔧 Tooling
+
+- Install Toko Tooling 0.47.0 in both workspaces and bind the CLI to its
+  snapshot. Managed ICP CLI setup requires 1.9.0 or newer and supports Linux
+  x86-64 and Apple Silicon.
+
 ## [0.116.0] - 2026-11-28
 
 ### ⚠️ Breaking changes

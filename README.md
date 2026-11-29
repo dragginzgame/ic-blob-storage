@@ -106,14 +106,14 @@ Install the published CLI with `cargo install ic-blob-storage-cli --locked`; the
 executable is `blob`. Rust 1.100.0 or newer and Cargo’s bin directory on PATH are
 required. Guarded maintenance still needs the matching source checkout and tools.
 
-Blob’s public Rust records use Platform Types 0.21.6, with Runtime 0.23.27
+Blob’s public Rust records use Platform Types 0.21.6, with Runtime 0.23.29
 in the hosts, Platform 0.35.1 for signed transport/proof custody and Protocol 0.3.11
 for Caffeine and management codecs. No legacy Platform remains in the product.
-Installed tests select Testkit 0.110.5 and Host Process 0.81.5.
+Installed tests select Testkit 0.110.7 and Host Process 0.81.5. See the [qualification lockfile](qualification/Cargo.lock).
 See the [integration boundary](docs/design/application-boundary.md#types-0212-integration).
 
 The workspace has five product crates under `crates/`, Rust 1.100.0 / edition 2024
-and published Toko Tooling 0.46.9. Both workspaces lock IC Wire 0.34.0 for callable frames. Rust hosts use
+and published Toko Tooling 0.47.0. Both workspaces lock IC Wire 0.34.1 for callable frames. Rust hosts use
 `ic_blob_storage_wire::frame` with Wire 0.34 and regenerate clients for the
 sparse message roots. GitHub development uses the `main` branch of
 `dragginzgame/ic-blob-storage`. Releases use the shared Toko workflow; there is no production deployment configuration.
@@ -147,8 +147,10 @@ toko-cloc
 
 Run these from the repository root. `make install-tools` explicitly downloads and
 authenticates the selected tools and local PocketIC server, and installs locked
-browser npm dependencies without install scripts; `make install-test-server`
-can prepare that server alone. `make test-standalone` lints/builds the production
+browser npm dependencies without install scripts. `make install-test-server` can
+prepare the server alone. If you need ICP CLI, use `make install-ic-tools IC_TOOLS=icp`
+on Linux x86-64 or Apple Silicon. Toko Tooling requires ICP CLI 1.9.0 or newer.
+`make test-standalone` lints/builds the production
 Wasm and exercises callers, cleanup and repeated upgrades in a fresh local instance.
 It requires `wasm32-unknown-unknown` and makes no Caffeine calls. `make ci` is the
 separate aggregate native gate; installed testing is an explicit command.

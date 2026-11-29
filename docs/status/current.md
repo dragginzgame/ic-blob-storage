@@ -7,11 +7,9 @@ matched the verified archives and registry checksums. See the
 [release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.116.0),
 `target/01160-release/registry-verified.json` and `target/publication/provenance-01160/`.
 
-All 17 local release stages passed. The tagged standalone host and reference
-application refused populated 0.115.0 installations and preserved their modules
-and stable bytes. See `target/validation/blob.UAVENR/proof.json`,
-`target/01160-release/old-host-refusal.log`, `target/01160-release/old-app-refusal.log`
-and the [release commit’s hosted CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46167319641).
+Tagged hosts refused populated 0.115.0 installs and preserved module and stable bytes.
+See `target/01160-release/old-{host,app}-refusal.log`, `target/validation/blob.UAVENR/proof.json`
+and [release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46167319641).
 
 ## Next action and provider boundary
 
@@ -19,13 +17,10 @@ Embedding hosts can now mount the [Caffeine certificate adapter](../../crates/ic
 The installed qualification host accepted the Caffeine SDK 1.1.2 request only for
 the reserved uploader. Project integration and live gateway upload/readback remain downstream work.
 
-Blob 0.113.0 uses Storage 0.80 for fresh installations and
-same-format upgrades. Keep existing 0.110.0 installations on their original
-backing and code until a separate migration is qualified. PocketIC verified
-that refusing the upgrade from the tagged 0.110.0 build to 0.111.0 preserved
-the original module, stable bytes, maintenance attempt and outstanding exposure.
-See the [storage contract](../design/stable-storage.md) and
-`target/01110-release/exact-tag-refusal.log`.
+Keep populated 0.110.0 installations on their original backing and code until migration
+is qualified. The 0.110.0 → 0.111.0 refusal preserved module, stable bytes, maintenance
+attempt and outstanding exposure. See the [storage contract](../design/stable-storage.md)
+and `target/01110-release/exact-tag-refusal.log` for the Storage 0.80 transition.
 
 Blob 0.116.0 uses Postcard for stable state and CLI custody. Use fresh backing
 for version 3 records and preserve earlier records with their original artifacts.
@@ -38,13 +33,11 @@ The release metadata editor remains at IC Build 0.73.0. Evaluate 0.87.8 in
 the next release-tooling maintenance pass with the two-lock metadata fixture.
 Populated 0.103.3 or 0.104.0 installations still require separate disposition.
 
-[Storage #6](https://github.com/dragginzgame/ic-storage/issues/6) tracks native
-consumer acceptance; [Storage #1](https://github.com/dragginzgame/ic-storage/issues/1)
-separately owns the old consumed image. Canic owns fleet integration in
-[#12](https://github.com/dragginzgame/canic/issues/12) and
-[#13](https://github.com/dragginzgame/canic/issues/13); no sibling source changed.
-Its older `0167a30` witness pins Blob `decde204` (0.100.6) and does not qualify
-this stable-memory boundary. Do not add another Blob adapter here.
+Storage owns [native acceptance](https://github.com/dragginzgame/ic-storage/issues/6) and
+[old image disposition](https://github.com/dragginzgame/ic-storage/issues/1). Canic owns fleet
+integration in [#12](https://github.com/dragginzgame/canic/issues/12) and
+[#13](https://github.com/dragginzgame/canic/issues/13). Its 0.100.6 witness predates this
+stable-memory boundary. Keep that adapter downstream.
 
 [Blob #6](https://github.com/dragginzgame/ic-blob-storage/issues/6) was closed as unsupported. Reconsider it when the provider can supply the
 [catalogue completion witness](../design/caffeine-contract-review.md#catalogue-completion-and-recovery).

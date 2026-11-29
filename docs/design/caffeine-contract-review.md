@@ -273,7 +273,7 @@ direction/method checks, CLI bounds and classification of the actual provider re
 `make test-enrollment` includes them. Wire decoding leaves provider bytes intact.
 An explicit `decode-top-up` command classifies the selected Cashier Candid result
 separately; an `Ok` tag does not interpret its payload or establish credit.
-The [changelog quickstart](../../CHANGELOG.md#01008---unreleased)
+The [changelog quickstart](../../CHANGELOG.md#01008---2026-11-15)
 shows preparation only; generated attempt bytes are not permission to submit.
 
 ### Mainnet probe installation witness — 2026-11-15
