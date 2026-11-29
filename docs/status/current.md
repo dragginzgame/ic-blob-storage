@@ -1,15 +1,15 @@
-# Current status — 2026-11-28
+# Current status — 2026-11-29
 
 ## Delivery and active work
 
-**0.116.0 is published** for all five product crates. The crates.io downloads
-matched the verified archives and registry checksums. See the
-[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.116.0),
-`target/01160-release/registry-verified.json` and `target/publication/provenance-01160/`.
+**0.116.1 is published** for all five product crates. See the
+[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.116.1),
+`target/01161-release/registry-verified.json`, `target/publication/provenance-01161/`,
+`target/validation/blob.pSZnsc/proof.json` and
+[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46282681112).
 
-Tagged hosts refused populated 0.115.0 installs and preserved module and stable bytes.
-See `target/01160-release/old-{host,app}-refusal.log`, `target/validation/blob.UAVENR/proof.json`
-and [release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46167319641).
+The 0.116.0 tagged hosts refused populated 0.115.0 installs and preserved module
+and stable bytes. See `target/01160-release/old-{host,app}-refusal.log`.
 
 ## Next action and provider boundary
 
@@ -102,7 +102,7 @@ selection is explicit; the existing named signer was used without exporting keys
 
 ## Review and limitations
 
-The tagged Wasms matched the reviewed callable API. The eight Wire manifests
+The 0.116.0 tagged Wasms matched the reviewed callable API. The eight Wire manifests
 add fixed-layout annotations to the existing Serde layouts.
 Hosts own log retention and the metrics heap, and their Storage leases carry
 the durable state. The published CLI archive fingerprints the installed Toko
