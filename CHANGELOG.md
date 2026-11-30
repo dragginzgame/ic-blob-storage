@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.117.0] - Unreleased
+## [0.117.0] - 2026-11-30
 
 ### ⚠️ Breaking changes
 
