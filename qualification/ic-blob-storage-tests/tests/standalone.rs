@@ -208,7 +208,7 @@ async fn callers_replay_cleanup_and_upgrade_preserve_one_owner() {
     let initial = ManagementView {
         installation: Principal::from_slice(canister.as_slice()),
         configuration: input(),
-        state_version: 3,
+        state_version: 1,
         maintenance: Maintenance {
             attempt: 0,
             active: true,

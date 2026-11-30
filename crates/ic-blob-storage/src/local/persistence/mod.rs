@@ -115,8 +115,7 @@ impl<M: Memory> Service<M> {
     /// Traps on backing IO failure; callers must not substitute empty state.
     pub fn open(memory: RuntimeMemory<M>, installation: Principal) -> Result<Self, OpenError> {
         let cell = load_cell(memory, STATE_LIMITS)?;
-        let record: Record =
-            crate::storage_codec::decode(cell.get(), STATE_LIMITS, 3).map_err(OpenError::Codec)?;
+        let record = Record::decode(cell.get())?;
         let manager = record.input.manager;
         let attempt = record.maintenance.attempt;
         let model = record.restore(installation)?;

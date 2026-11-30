@@ -47,9 +47,6 @@ fn record() -> Record {
 #[test]
 fn corrupted_domain_records_never_publish_authority() {
     let mut bad = record();
-    bad.version = 2;
-    assert!(matches!(bad.restore(actor(8)), Err(OpenError::Record)));
-    let mut bad = record();
     bad.references.clear();
     assert!(matches!(bad.restore(actor(8)), Err(OpenError::Record)));
     let mut bad = record();
@@ -75,28 +72,26 @@ fn corrupted_domain_records_never_publish_authority() {
 #[test]
 fn codec_rejects_truncation_trailing_and_oversized_input() {
     let bytes = record().encode().unwrap();
-    assert!(
-        crate::storage_codec::decode::<Record>(&bytes[..bytes.len() - 1], STATE_LIMITS, 3).is_err()
-    );
+    assert!(Record::decode(&bytes[..bytes.len() - 1]).is_err());
     let mut trailing = bytes;
     trailing.push(0);
     assert!(matches!(
-        crate::storage_codec::decode::<Record>(&trailing, STATE_LIMITS, 3),
-        Err(crate::storage_codec::Error::Trailing)
+        Record::decode(&trailing),
+        Err(OpenError::Codec(crate::storage_codec::Error::Trailing))
     ));
     assert!(matches!(
-        crate::storage_codec::decode::<Record>(&vec![0; STATE_LIMITS + 1], STATE_LIMITS, 3),
-        Err(crate::storage_codec::Error::Bytes)
+        Record::decode(&vec![0; STATE_LIMITS + 1]),
+        Err(OpenError::Codec(crate::storage_codec::Error::Bytes))
     ));
 }
 
 #[test]
-fn postcard_refuses_predecessor_versions_and_excess_records() {
-    let mut old = record();
-    old.version = 2;
+fn postcard_refuses_a_wrong_prefix_and_excess_records() {
+    let mut wrong_format = record();
+    wrong_format.format[0] = b'X';
     assert!(matches!(
-        crate::storage_codec::decode::<Record>(&old.encode().unwrap(), STATE_LIMITS, 3),
-        Err(crate::storage_codec::Error::Version)
+        Record::decode(&wrong_format.encode().unwrap()),
+        Err(OpenError::Codec(crate::storage_codec::Error::Version))
     ));
 
     let mut excessive = record();
@@ -104,7 +99,7 @@ fn postcard_refuses_predecessor_versions_and_excess_records() {
         .uploads
         .resize(super::super::MAX_RECORDS + 1, excessive.uploads[0]);
     assert!(matches!(
-        crate::storage_codec::decode::<Record>(&excessive.encode().unwrap(), STATE_LIMITS, 3),
-        Err(crate::storage_codec::Error::Postcard(_))
+        Record::decode(&excessive.encode().unwrap()),
+        Err(OpenError::Codec(crate::storage_codec::Error::Postcard(_)))
     ));
 }

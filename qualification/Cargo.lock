@@ -1140,9 +1140,9 @@ dependencies = [
 
 [[package]]
 name = "ic-host-process"
-version = "0.81.5"
+version = "0.81.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd610ee00fe545a9af9fa8b14fc9085ac0cfbe720f82e13046bb31e9f49a37b8"
+checksum = "92393f64a4b627e2365e9f5a32bfab21738465a4a704206613a085f215265414"
 dependencies = [
  "errno",
  "libproc",
@@ -1152,9 +1152,9 @@ dependencies = [
 
 [[package]]
 name = "ic-logging"
-version = "0.26.0"
+version = "0.26.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8e308210a87930cd0e7952b29ba1e65936b744a69b021d4563f603ec6f4c836f"
+checksum = "3e6aef3124d919ae66798cf41317a9119c4be3aaa9a8568fbfb8bf6ac8aff29b"
 
 [[package]]
 name = "ic-management-canister-types"
@@ -1169,9 +1169,9 @@ dependencies = [
 
 [[package]]
 name = "ic-metrics"
-version = "0.30.23"
+version = "0.30.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4a660931e647630fa56265b19ca9a83383f9c1c2353226449540d6d4b8ffb490"
+checksum = "31fb8c5ed27d621bbf44e5ebf5667be40aa807c437b62de3386996fdf67688ed"
 
 [[package]]
 name = "ic-platform"
@@ -1257,9 +1257,9 @@ dependencies = [
 
 [[package]]
 name = "ic-testkit"
-version = "0.110.7"
+version = "0.111.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5463264da5b8f41e3074e337f995348e08e2d450a380538cd6d75e7e96925167"
+checksum = "5ff89efd9284a1408db549e53ae1068c5dbc6a79f753d953ea20c670508f6176"
 dependencies = [
  "ic-host-artifacts",
  "ic-host-fs",
@@ -1306,9 +1306,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.34.1"
+version = "0.34.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2261f18f584f00b1e9bdb2ea75f5317417c7072ef102d32de377dd0a5b448c5d"
+checksum = "3d5fa5f102879dd16d2212868876f00f0599ef8e44c57a6b74acde1872167284"
 dependencies = [
  "bytemuck",
  "ic-platform-types",
@@ -1321,9 +1321,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.34.1"
+version = "0.34.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d500cd97dfef13cc3571d26b2b01739e6f483c39264c733cfd25c8d6fa3a238"
+checksum = "c4dea5c99fa0eb529ea31e79414413f7a731905b99965a84ed356fcbd42f960f"
 dependencies = [
  "proc-macro2",
  "quote",

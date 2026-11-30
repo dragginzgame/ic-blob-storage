@@ -11,11 +11,16 @@ The standalone host and embedded applications use the published ic-storage 0.80.
 
 Each owner writes one bounded Postcard payload to a governed stable cell. Reopening checks the cell envelope and declared length before allocating the payload, then validates the record and installation binding. Blob reconstructs reference counts, indexes and declared-byte usage from the retained records. The finite history limit makes rewriting and validating the complete record practical. Final release preserves historical identities and unresolved exposure.
 
-New records use plain Postcard with record version 3. The cell reader checks
-the byte cap before loading bytes, then admits only version 3 and requires
-complete consumption. Blob also caps the upload, reference, and receipt
-collections during decoding. Earlier Wire records require the original artifact
-and backing. An ordinary upgrade refuses them before publishing state.
+The Blob control record uses Postcard v1 and starts with `blob-control` followed
+by byte `0x01`. The reader checks the cell byte cap before loading the payload,
+then checks the prefix before decoding and requires complete consumption. Uploads,
+references and receipts have separate count limits during decoding. The callback,
+catalog and enrollment records retain their independently versioned formats.
+
+Use fresh backing for the new Blob control format. An ordinary upgrade refuses
+untagged Postcard records from 0.116.0 and 0.116.1 and earlier Wire records,
+including historical Wire v1. Preserve those installations with their original
+artifacts and backing.
 
 ## Installation and upgrade
 
@@ -39,8 +44,8 @@ See the [historical OP contract](native-storage.md).
 
 `make test-standalone` exercises ordinary upgrades with live and released
 references. For the opt-in refusal tests, build each predecessor from its exact
-tag and lockfile. Use `BLOB_INCOMPATIBLE_STABLE_WASM` for the 0.110.0 standalone
-module or an earlier incompatible stable host such as 0.103.3. Use `BLOB_OP_WASM`
+tag and lockfile. Use `BLOB_INCOMPATIBLE_STABLE_WASM` for an incompatible standalone
+module such as 0.116.0 or 0.110.0. Use `BLOB_OP_WASM`
 for the 0.104.0 OP module. Each test populates a disposable instance, drains it and
 attempts an ordinary upgrade. After refusal it compares the installed module hash
 and stable bytes with the original and reads back the maintenance attempt and

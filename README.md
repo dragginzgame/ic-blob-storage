@@ -109,11 +109,11 @@ required. Guarded maintenance still needs the matching source checkout and tools
 Blob’s public Rust records use Platform Types 0.21.6, with Runtime 0.23.29
 in the hosts, Platform 0.35.1 for signed transport/proof custody and Protocol 0.3.11
 for Caffeine and management codecs. No legacy Platform remains in the product.
-Installed tests select Testkit 0.110.7 and Host Process 0.81.5. See the [qualification lockfile](qualification/Cargo.lock).
+Installed tests select Testkit 0.111.0 and Host Process 0.81.7. See the [qualification lockfile](qualification/Cargo.lock).
 See the [integration boundary](docs/design/application-boundary.md#types-0212-integration).
 
 The workspace has five product crates under `crates/`, Rust 1.100.0 / edition 2024
-and published Toko Tooling 0.47.0. Both workspaces lock IC Wire 0.34.1 for callable frames. Rust hosts use
+and published Toko Tooling 0.47.0. Both workspaces lock IC Wire 0.34.2 for callable frames. Rust hosts use
 `ic_blob_storage_wire::frame` with Wire 0.34 and regenerate clients for the
 sparse message roots. GitHub development uses the `main` branch of
 `dragginzgame/ic-blob-storage`. Releases use the shared Toko workflow; there is no production deployment configuration.

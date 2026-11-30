@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.117.0] - Unreleased
+
+### ⚠️ Breaking changes
+
+- Blob control state uses a distinct Postcard v1 prefix. Use fresh stable backing
+  and preserve existing instances with their original artifacts.
+  [ic-blob-storage #9 — Hard-cut local persistence to a fresh v1 state format](https://github.com/dragginzgame/ic-blob-storage/issues/9).
+- Management and application-install intents use separate Postcard v1 prefixes.
+  Preserve earlier claims and exact signed requests with their original CLI.
+  [ic-blob-storage #10 — Hard-cut management and application-install CLI intents to v1](https://github.com/dragginzgame/ic-blob-storage/issues/10).
+
+### 📦 Dependencies
+
+- Both workspaces select IC Wire 0.34.2, IC Logging 0.26.2 and IC Metrics 0.30.25.
+- Qualification selects Testkit 0.111.0 and Host Process 0.81.7. Testkit retains
+  PocketIC 16.1.0 and drops the Intel macOS simulator asset.
+
+### 🧪 Testing
+
+- Certificate qualification runs preparation, dispatch and recovery with the
+  current CLI and retains replay and released-reference accounting coverage.
+  [ic-blob-storage #8 — Remove predecessor CLI dispatch from certificate preparation tests](https://github.com/dragginzgame/ic-blob-storage/issues/8).
+
 ## [0.116.1] - 2026-11-29
 
 ### 📦 Dependencies

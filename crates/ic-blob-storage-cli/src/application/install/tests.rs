@@ -96,9 +96,12 @@ pub(super) fn fixture(role: &str) -> Input {
 pub(super) fn replace_packet(input: &Input, packet: &[u8]) {
     let selected = input.selection().unwrap();
     let intent_path = selected.directory.join("intent.wire");
-    let mut intent: Intent =
-        ic_blob_storage::storage_codec::decode(&fs::read(&intent_path).unwrap(), INTENT_LIMITS, 3)
-            .unwrap();
+    let mut intent: Intent = ic_blob_storage::storage_codec::decode_with_prefix(
+        &fs::read(&intent_path).unwrap(),
+        INTENT_LIMITS,
+        &INTENT_PREFIX,
+    )
+    .unwrap();
     intent.packet_hash = Sha256::digest(packet).into();
     fs::write(
         intent_path,

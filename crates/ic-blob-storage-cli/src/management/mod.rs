@@ -25,6 +25,7 @@ use std::{
 };
 
 const LIMITS: usize = 16 * 1024;
+const INTENT_PREFIX: [u8; 16] = *b"blob-management\x01";
 
 #[derive(Clone, Copy)]
 pub(super) enum Operation<'a> {
@@ -216,7 +217,7 @@ impl<'a> Operation<'a> {
 
 #[derive(Serialize, Deserialize)]
 struct Intent {
-    version: u8,
+    format: [u8; INTENT_PREFIX.len()],
     url: String,
     canister: Principal,
     configuration: Installation,
@@ -246,7 +247,7 @@ pub(super) async fn prepare(
         &operation.argument(context, attempt)?,
     )?;
     let intent = Intent {
-        version: 3,
+        format: INTENT_PREFIX,
         url: context.url.clone(),
         canister: context.canister,
         configuration: context.configuration,
@@ -293,16 +294,15 @@ struct Original {
 
 fn load(context: &Context, directory: &Path, operation: Operation<'_>) -> Result<Original, String> {
     let held = files::directory(directory, false)?;
-    let intent: Intent = ic_blob_storage::storage_codec::decode(
+    let intent: Intent = ic_blob_storage::storage_codec::decode_with_prefix(
         &files::read_at(&held, "intent.wire".as_ref(), LIMITS)?,
         LIMITS,
-        3,
+        &INTENT_PREFIX,
     )
     .map_err(|_| "invalid management intent")?;
     let packet = files::read_at(&held, "request.cbor".as_ref(), operation.packet_limit())?;
     let hash: [u8; 32] = Sha256::digest(&packet).into();
-    if intent.version != 3
-        || intent.url != context.url
+    if intent.url != context.url
         || intent.canister != context.canister
         || intent.configuration != context.configuration
         || intent.root_hash != context.root_hash

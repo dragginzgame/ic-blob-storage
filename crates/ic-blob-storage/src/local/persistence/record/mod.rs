@@ -15,13 +15,14 @@ use crate::{
     references::{ObjectReferences, ReferenceId, ReferenceState, RetentionState},
 };
 
-pub(super) const STATE_VERSION: u32 = 3;
+const STATE_PREFIX: [u8; 13] = *b"blob-control\x01";
+pub(super) const STATE_VERSION: u32 = STATE_PREFIX[STATE_PREFIX.len() - 1] as u32;
 
 pub(super) const STATE_LIMITS: usize = 65_536;
 
 #[derive(Deserialize, Serialize)]
 pub(super) struct Record {
-    version: u32,
+    format: [u8; STATE_PREFIX.len()],
     installation: Principal,
     pub input: Installation,
     pub maintenance: Maintenance,
@@ -43,7 +44,7 @@ impl Record {
         attempt: u64,
     ) -> Self {
         Self {
-            version: STATE_VERSION,
+            format: STATE_PREFIX,
             installation,
             input: Installation {
                 application: model.application,
@@ -71,10 +72,14 @@ impl Record {
         crate::storage_codec::encode(self, STATE_LIMITS).map_err(OpenError::Codec)
     }
 
+    pub fn decode(bytes: &[u8]) -> Result<Self, OpenError> {
+        crate::storage_codec::decode_with_prefix(bytes, STATE_LIMITS, &STATE_PREFIX)
+            .map_err(OpenError::Codec)
+    }
+
     pub fn restore(self, installation: Principal) -> Result<LocalModel, OpenError> {
         validate(self.input)?;
-        if self.version != STATE_VERSION
-            || self.installation != installation
+        if self.installation != installation
             || (self.maintenance.attempt == 0 && !self.maintenance.active)
             || self.uploads.len() > self.input.limits.uploads.get()
             || self.references.len() > self.input.limits.references.get()

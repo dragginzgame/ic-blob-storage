@@ -24,6 +24,7 @@ use std::path::PathBuf;
 
 const PACKET_BYTES: usize = 2 * 1024 * 1024;
 const INTENT_LIMITS: usize = 8192;
+const INTENT_PREFIX: [u8; 17] = *b"blob-app-install\x01";
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, ValueEnum)]
 enum Role {
@@ -77,7 +78,7 @@ struct Binding {
 
 #[derive(Deserialize, Serialize)]
 struct Intent {
-    version: u8,
+    format: [u8; INTENT_PREFIX.len()],
     binding: Binding,
     packet_hash: [u8; 32],
 }
@@ -220,7 +221,7 @@ pub(super) fn prepare(input: &Input) -> Result<String, String> {
         &selected.argument,
     )?;
     let intent = Intent {
-        version: 3,
+        format: INTENT_PREFIX,
         packet_hash: Sha256::digest(signed.envelope_bytes()).into(),
         binding: selected.binding,
     };
@@ -258,15 +259,14 @@ fn load(
     selected: &Selection,
 ) -> Result<(ic_host_fs::Directory, PreparedUpdate), String> {
     let held = files::directory(&selected.directory, false)?;
-    let intent: Intent = ic_blob_storage::storage_codec::decode(
+    let intent: Intent = ic_blob_storage::storage_codec::decode_with_prefix(
         &files::read_at(&held, "intent.wire".as_ref(), INTENT_LIMITS)?,
         INTENT_LIMITS,
-        3,
+        &INTENT_PREFIX,
     )
     .map_err(|_| "invalid retained installation intent")?;
     let packet = files::read_at(&held, "request.cbor".as_ref(), PACKET_BYTES)?;
-    if intent.version != 3
-        || intent.binding != selected.binding
+    if intent.binding != selected.binding
         || intent.packet_hash != <[u8; 32]>::from(Sha256::digest(&packet))
     {
         return Err("installation custody does not match the selected inputs".into());

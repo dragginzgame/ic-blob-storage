@@ -44,10 +44,22 @@ pub fn decode<T: DeserializeOwned>(
     max_bytes: usize,
     version: u8,
 ) -> Result<T, Error> {
+    decode_with_prefix(bytes, max_bytes, &[version])
+}
+
+/// Decode one Postcard record whose leading field is a fixed format prefix.
+///
+/// # Errors
+/// Refuses a mismatched prefix, oversized or malformed record, or trailing bytes.
+pub fn decode_with_prefix<T: DeserializeOwned>(
+    bytes: &[u8],
+    max_bytes: usize,
+    prefix: &[u8],
+) -> Result<T, Error> {
     if bytes.len() > max_bytes {
         return Err(Error::Bytes);
     }
-    if bytes.first() != Some(&version) {
+    if !bytes.starts_with(prefix) {
         return Err(Error::Version);
     }
     let (record, remaining) = postcard::take_from_bytes(bytes).map_err(Error::Postcard)?;

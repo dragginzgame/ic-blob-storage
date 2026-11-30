@@ -331,11 +331,6 @@ the recovered proof to the actual `transfer claim` command and owned loopback PU
 corrupted proofs refuse, a complete read verifies against the original declaration,
 and a fresh process cannot replay the transfer. Final release retains exposure.
 This does not simulate power loss, browser deployment or provider acceptance.
-`BLOB_PREVIOUS_CLI` selects a retained predecessor only for certificate preparation
-in that fixture. Set `BLOB_PREVIOUS_CLI_GROUPED=1` for releases after 0.100.10; dispatch, recovery and transfer claims still use
-`BLOB_CLI`. Wire 0.24 was checked against earlier 0.22 custody, and Host 0.80.1
-against the released Blob 0.100.10 CLI using Host 0.79.0. Neither introduces a
-runtime fallback reader or changes live custody.
 
 Targeted legacy review at
 [`25bed135`](https://github.com/dragginzgame/ic-blob-storage-legacy/tree/25bed1352f3d2b9659f0d2583f50fa9af859ea84)

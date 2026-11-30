@@ -138,7 +138,10 @@ trusted `--root-key` and `--root-subnet` on both commands. The signing controlle
 need not be the Blob maintenance manager. Inspection needs no private key.
 
 One permanent directory at `<custody>/<root-key-hash>/<target>/install/` contains
-`intent.wire` and the exact `request.cbor`. Partial publication occupies the same
+`intent.wire`, prefixed with `blob-app-install` and version byte `0x01`, and the
+exact `request.cbor`. The current CLI refuses earlier intents. Preserve existing
+claims with the CLI that prepared them for original-outcome recovery.
+Partial publication occupies the same
 claim; there is no overwrite, repair, renewal or retry path. Endpoint aliases,
 signer changes and role changes cannot acquire another claim for the same network
 and target. This depends on preserving a single operator-owned custody root;

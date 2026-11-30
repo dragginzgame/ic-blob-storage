@@ -22,8 +22,9 @@ is qualified. The 0.110.0 → 0.111.0 refusal preserved module, stable bytes, ma
 attempt and outstanding exposure. See the [storage contract](../design/stable-storage.md)
 and `target/01110-release/exact-tag-refusal.log` for the Storage 0.80 transition.
 
-Blob 0.116.0 uses Postcard for stable state and CLI custody. Use fresh backing
-for version 3 records and preserve earlier records with their original artifacts.
+Blob 0.116.0 and 0.116.1 use untagged Postcard v3 control records. The pending
+cutover requires fresh backing and preserves earlier records with their original
+artifacts. See the [stable storage contract](../design/stable-storage.md).
 The separate [Blob Wire crate](../../crates/ic-blob-storage-wire/README.md) owns
 the typed RPC contracts and native schema projections over IC Wire 0.34.
 [Canic #133](https://github.com/dragginzgame/canic/issues/133) tracks downstream

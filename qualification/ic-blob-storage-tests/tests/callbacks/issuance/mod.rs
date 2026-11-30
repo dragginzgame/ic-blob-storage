@@ -316,26 +316,13 @@ fn certificate_command(
     root: Root,
     uploader: Principal,
 ) -> tokio::process::Command {
-    // A predecessor may prepare original custody. Through 0.100.10 it used flat
-    // commands; set BLOB_PREVIOUS_CLI_GROUPED for later grouped predecessors.
-    // Current grouped commands must dispatch/recover it without rewriting it.
-    let previous = (operation == "prepare-certificate")
-        .then(|| std::env::var_os("BLOB_PREVIOUS_CLI"))
-        .flatten();
-    let legacy_cli = previous.is_some();
-    let mut command = tokio::process::Command::new(previous.unwrap_or_else(|| {
-        std::env::var_os("BLOB_CLI").expect("set BLOB_CLI to the built native artifact")
-    }));
-    if legacy_cli && std::env::var_os("BLOB_PREVIOUS_CLI_GROUPED").is_none() {
-        command.arg(operation);
-    } else {
-        command.args([
-            "certificate",
-            operation.strip_suffix("-certificate").unwrap(),
-        ]);
-    }
+    let mut command = tokio::process::Command::new(
+        std::env::var_os("BLOB_CLI").expect("set BLOB_CLI to the built native artifact"),
+    );
     command
         .args([
+            "certificate",
+            operation,
             "--url",
             url,
             "--canister",
@@ -349,12 +336,9 @@ fn certificate_command(
         .arg(directory.join("uploader.pem"))
         .arg("--root-key")
         .arg(directory.join("root.der"))
+        .arg("--root-subnet")
+        .arg(std::fs::read_to_string(directory.join("root-subnet.txt")).unwrap())
         .kill_on_drop(true);
-    if !legacy_cli {
-        command
-            .arg("--root-subnet")
-            .arg(std::fs::read_to_string(directory.join("root-subnet.txt")).unwrap());
-    }
 
     command
 }
@@ -366,8 +350,7 @@ fn recovery_command(
     root: Root,
     uploader: Principal,
 ) -> tokio::process::Command {
-    let mut command =
-        certificate_command("recover-certificate", directory, url, owner, root, uploader);
+    let mut command = certificate_command("recover", directory, url, owner, root, uploader);
     command
         .arg("--request")
         .arg(directory.join("request.cbor"))
@@ -534,14 +517,8 @@ async fn cancelled_authority_and_transport_failure_never_release_dispatch_custod
         };
         request.uploader = signer(2);
         signed_command(&application, owner, authorize).await;
-        let mut prepare = certificate_command(
-            "prepare-certificate",
-            &directory,
-            url.as_str(),
-            owner,
-            root,
-            signer(2),
-        );
+        let mut prepare =
+            certificate_command("prepare", &directory, url.as_str(), owner, root, signer(2));
         prepare.arg("--custody").arg(&custody);
         let output = prepare.output().await.unwrap();
         assert!(
@@ -575,14 +552,8 @@ async fn cancelled_authority_and_transport_failure_never_release_dispatch_custod
             &[signer(2), signer(3)],
         )
         .await;
-        let mut dispatch = certificate_command(
-            "dispatch-certificate",
-            &directory,
-            url.as_str(),
-            owner,
-            root,
-            signer(2),
-        );
+        let mut dispatch =
+            certificate_command("dispatch", &directory, url.as_str(), owner, root, signer(2));
         dispatch
             .arg("--custody")
             .arg(&custody)
@@ -614,14 +585,8 @@ async fn cancelled_authority_and_transport_failure_never_release_dispatch_custod
         assert!(!prepare.output().await.unwrap().status.success());
         assert_eq!(std::fs::read(claim.join("request.cbor")).unwrap(), packet);
         // Recovery refuses rejected and unknown results without publishing proof.
-        let mut recovery = certificate_command(
-            "recover-certificate",
-            &directory,
-            url.as_str(),
-            owner,
-            root,
-            signer(2),
-        );
+        let mut recovery =
+            certificate_command("recover", &directory, url.as_str(), owner, root, signer(2));
         let proof = claim.join("certificate.cbor");
         let output = recovery
             .arg("--request")
@@ -712,14 +677,8 @@ async fn original_request_recovery_authenticates_history_after_release_without_r
         owned.client().topology().await.get_nns().unwrap(),
     );
     let custody = directory.join("custody");
-    let mut prepare = certificate_command(
-        "prepare-certificate",
-        &directory,
-        url.as_str(),
-        owner,
-        root,
-        signer(2),
-    );
+    let mut prepare =
+        certificate_command("prepare", &directory, url.as_str(), owner, root, signer(2));
     prepare.arg("--custody").arg(&custody);
     let output = prepare.output().await.unwrap();
     assert!(
@@ -765,14 +724,8 @@ async fn original_request_recovery_authenticates_history_after_release_without_r
     assert_eq!(method_name, ISSUE);
     assert_eq!(arg.as_slice(), issue_args(root));
     assert_ne!(arg.as_slice(), issue_args([8; 32]));
-    let mut dispatch = certificate_command(
-        "dispatch-certificate",
-        &directory,
-        url.as_str(),
-        owner,
-        root,
-        signer(2),
-    );
+    let mut dispatch =
+        certificate_command("dispatch", &directory, url.as_str(), owner, root, signer(2));
     dispatch
         .arg("--custody")
         .arg(&custody)
@@ -1086,10 +1039,10 @@ async fn retain_proof(
         2,
     );
     let custody = directory.join("custody");
-    for operation in ["prepare-certificate", "dispatch-certificate"] {
+    for operation in ["prepare", "dispatch"] {
         let mut command = certificate_command(operation, directory, url, owner, root, signer(2));
         command.arg("--custody").arg(&custody);
-        if operation == "dispatch-certificate" {
+        if operation == "dispatch" {
             command
                 .arg("--checkout")
                 .arg(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."));

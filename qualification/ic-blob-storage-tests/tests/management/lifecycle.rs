@@ -260,7 +260,7 @@ async fn changed_artifact_preserves_obligations_through_native_lifecycle() {
                 &directory,
                 url.as_str(),
                 canister,
-                "3",
+                "1",
                 &format!("{action}-{operation}"),
             );
             cli.arg("--record").arg(directory.join(operation));
@@ -335,7 +335,7 @@ async fn changed_artifact_preserves_obligations_through_native_lifecycle() {
     }
     // The old artifact is no longer an acceptable input to inspection.
     refused(
-        &inspect(&directory, url.as_str(), canister, "3").await,
+        &inspect(&directory, url.as_str(), canister, "1").await,
         "Wasm does not match",
     );
     // Historical acquisition/release cannot resurrect a released reference or settle exposure.

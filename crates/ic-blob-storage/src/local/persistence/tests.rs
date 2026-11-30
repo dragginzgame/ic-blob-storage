@@ -92,7 +92,7 @@ fn management_inspection_is_authorized_read_only_and_survives_reopen() {
     let expected = ManagementView {
         installation: actor(8),
         configuration: input(),
-        state_version: 3,
+        state_version: 1,
         maintenance: Maintenance {
             attempt: 0,
             active: true,
@@ -200,6 +200,29 @@ fn retired_grants_and_denied_calls_survive_reopen_without_reset() {
     let before = empty.borrow().clone();
     assert!(Service::open(lease, actor(8)).is_err());
     assert_eq!(*empty.borrow(), before);
+}
+
+#[test]
+fn historical_control_header_is_refused_without_writes() {
+    let backing = VectorMemory::default();
+    let service = Service::create(memory(backing.clone()), actor(8), input()).unwrap();
+    let bytes = service.cell.get();
+    let payload = bytes.strip_prefix(b"blob-control\x01").unwrap().to_vec();
+    drop(service);
+    let mut cell = load_cell(memory(backing.clone()), STATE_LIMITS).unwrap();
+    cell.set([&[3], payload.as_slice()].concat());
+    drop(cell);
+
+    let before = backing.borrow().clone();
+    assert!(matches!(
+        Service::open(memory(backing.clone()), actor(8)),
+        Err(OpenError::Codec(crate::storage_codec::Error::Version))
+    ));
+    assert!(matches!(
+        Service::create(memory(backing.clone()), actor(8), input()),
+        Err(OpenError::Occupied)
+    ));
+    assert_eq!(*backing.borrow(), before);
 }
 
 #[test]

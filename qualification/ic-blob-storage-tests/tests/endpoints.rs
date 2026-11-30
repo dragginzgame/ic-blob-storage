@@ -193,7 +193,7 @@ async fn installed_frames_and_reply_failure_preserve_the_contract() {
                 &Ok::<_, Error>(ManagementView {
                     installation: Principal::from_slice(canister.as_slice()),
                     configuration: input,
-                    state_version: 3,
+                    state_version: 1,
                     maintenance: Maintenance {
                         attempt: 0,
                         active: true,

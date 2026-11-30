@@ -173,6 +173,21 @@ async fn retained_install_requests_execute_exact_configuration_and_refuse_reprep
         assert!(!cli("dispatch-install", &dispatch).await.status.success());
         assert!(!record.join("dispatch.claim").exists());
         dispatch.push("--confirm-fresh-target".into());
+        let intent_path = record.join("intent.wire");
+        let intent = std::fs::read(&intent_path).unwrap();
+        let payload = intent.strip_prefix(b"blob-app-install\x01").unwrap();
+        let previous = [&[3], payload].concat();
+        std::fs::write(&intent_path, &previous).unwrap();
+        let refused = cli("dispatch-install", &dispatch).await;
+        assert!(!refused.status.success());
+        assert!(
+            String::from_utf8_lossy(&refused.stderr)
+                .contains("invalid retained installation intent")
+        );
+        assert_eq!(std::fs::read(&intent_path).unwrap(), previous);
+        assert_eq!(std::fs::read(record.join("request.cbor")).unwrap(), bytes);
+        assert!(!record.join("dispatch.claim").exists());
+        std::fs::write(&intent_path, &intent).unwrap();
         let mut invalid_checkout = dispatch.clone();
         let index = invalid_checkout
             .iter()
