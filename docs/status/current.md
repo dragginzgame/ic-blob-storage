@@ -1,12 +1,12 @@
-# Current status — 2026-11-29
+# Current status — 2026-11-30
 
 ## Delivery and active work
 
-**0.116.1 is published** for all five product crates. See the
-[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.116.1),
-`target/01161-release/registry-verified.json`, `target/publication/provenance-01161/`,
-`target/validation/blob.pSZnsc/proof.json` and
-[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46282681112).
+**0.117.0 is published** for all five product crates. See the
+[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.117.0),
+`target/01170-release/registry-verified.json`, `target/publication/provenance-01170/`,
+`target/validation/blob.29Ri17/proof.json` and
+[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46387199122).
 
 The 0.116.0 tagged hosts refused populated 0.115.0 installs and preserved module
 and stable bytes. See `target/01160-release/old-{host,app}-refusal.log`.
@@ -22,9 +22,12 @@ is qualified. The 0.110.0 → 0.111.0 refusal preserved module, stable bytes, ma
 attempt and outstanding exposure. See the [storage contract](../design/stable-storage.md)
 and `target/01110-release/exact-tag-refusal.log` for the Storage 0.80 transition.
 
-Blob 0.116.0 and 0.116.1 use untagged Postcard v3 control records. The pending
-cutover requires fresh backing and preserves earlier records with their original
-artifacts. See the [stable storage contract](../design/stable-storage.md).
+Blob 0.117.0 uses tagged Postcard v1 control records and requires fresh backing.
+Preserve existing installations with their original artifacts. The tagged
+0.117.0 Wasm refused a populated 0.116.0 upgrade and preserved the module,
+stable bytes, maintenance attempt and exposure. See the
+[stable storage contract](../design/stable-storage.md) and
+`target/01170-release/old-host-refusal.log`.
 The separate [Blob Wire crate](../../crates/ic-blob-storage-wire/README.md) owns
 the typed RPC contracts and native schema projections over IC Wire 0.34.
 [Canic #133](https://github.com/dragginzgame/canic/issues/133) tracks downstream
@@ -103,7 +106,7 @@ selection is explicit; the existing named signer was used without exporting keys
 
 ## Review and limitations
 
-The 0.116.0 tagged Wasms matched the reviewed callable API. The eight Wire manifests
+The 0.117.0 tagged Wasms matched the reviewed callable API. The eight Wire manifests
 add fixed-layout annotations to the existing Serde layouts.
 Hosts own log retention and the metrics heap, and their Storage leases carry
 the durable state. The published CLI archive fingerprints the installed Toko
