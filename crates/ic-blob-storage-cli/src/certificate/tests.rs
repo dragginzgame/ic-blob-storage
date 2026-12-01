@@ -59,6 +59,20 @@ fn offline_preparation_keeps_one_root_claim() {
         .join("rrkah-fqaaa-aaaaa-aaaaq-cai")
         .join("ab".repeat(32));
     let packet = std::fs::read(claim.join("request.cbor")).unwrap();
+    let agent = input.target.client().unwrap();
+    let (_, original, _) = custody::load(&input, &agent).unwrap();
+    assert_eq!(original, packet);
+    let intent_path = claim.join("intent.wire");
+    let intent = std::fs::read(&intent_path).unwrap();
+    let previous = [&[3], intent.strip_prefix(b"blob-certificate\x01").unwrap()].concat();
+    std::fs::write(&intent_path, &previous).unwrap();
+    assert_eq!(
+        custody::load(&input, &agent).err().as_deref(),
+        Some("invalid retained certificate intent")
+    );
+    assert!(custody::prepare(&input).is_err());
+    assert_eq!(std::fs::read(&intent_path).unwrap(), previous);
+    assert_eq!(std::fs::read(claim.join("request.cbor")).unwrap(), packet);
     assert!(!claim.join("dispatch.claim").exists());
     // Simulate interrupted preparation without repairing its immutable claim.
     std::fs::rename(claim.join("request.cbor"), claim.join("preserved.cbor")).unwrap();

@@ -172,9 +172,12 @@ network-key hash, issuer and canonical content root select one permanent claim;
 changing uploader, URL or request filename does not create another lifetime.
 Use a physical custody path without `..` or symlink components; Host FS rejects
 those paths before parent creation. Existing parent permissions remain operator-owned.
-Preparation signs a 120-second ingress and durably retains a bounded Wire intent
-and exact CBOR packet before dispatch is possible. It prints the request path for
-recovery. Any existing claim, including partial preparation, refuses replacement.
+Preparation signs a 120-second ingress and durably retains a bounded Postcard
+intent and exact CBOR packet before dispatch. The intent starts with
+`blob-certificate` and version byte `0x01`. Dispatch and transfer claim refuse
+earlier intents. Preserve the original CLI and files for retained requests.
+Preparation prints the request path for recovery. Any existing claim, including
+partial preparation, refuses replacement.
 There is no reset, expiry renewal or automatic cleanup. Preserve stranded custody.
 
 The native CLI uses Host FS/Artifacts 0.80.1. Request records and dispatch markers
@@ -274,11 +277,12 @@ The application must separately admit the current permission and provider bindin
 
 The existing network/issuer/root custody directory exclusively owns a `transfer/`
 child. Host FS creates it once, then durably publishes bounded `intent.wire` and
-the exact private `certificate.cbor` before success. The intent binds the original
+the exact private `certificate.cbor` before success. The transfer intent uses the
+`blob-transfer` Postcard prefix and version byte `0x01` and binds the original
 request, gateway, project, bucket and proof digest; root/uploader/trust are retained
 by the parent intent. Partial publication leaves the claim consumed. Preserve it
-after any failure or cancellation; another gateway, proof or process cannot acquire
-a second attempt through this custody. All consumers must use the same trusted
+after any failure or cancellation. An existing transfer directory bars replay
+even if its intent is historical or missing. All consumers must use the same trusted
 custody root. Deleting, replacing or rolling it back is outside this guarantee.
 
 A native client's `claim(plan, signal)` callback returns true only after command

@@ -207,12 +207,16 @@ fn reopen_refuses_foreign_inconsistent_and_unordered_receipts_without_repair() {
                 .record
                 .acknowledged
                 .push(callbacks.record.acknowledged[0]),
-            6 => callbacks.record.version = 0,
+            6 => (),
             _ => unreachable!(),
         }
-        callbacks
-            .cell
-            .set(crate::storage_codec::encode(&callbacks.record, LIMITS).unwrap());
+        let bytes = crate::storage_codec::encode(&callbacks.record, LIMITS).unwrap();
+        let bytes = if case == 6 {
+            [&[3], bytes.strip_prefix(&RECEIPT_PREFIX).unwrap()].concat()
+        } else {
+            bytes
+        };
+        callbacks.cell.set(bytes);
         drop(callbacks);
         let before = backing.borrow().clone();
         assert!(

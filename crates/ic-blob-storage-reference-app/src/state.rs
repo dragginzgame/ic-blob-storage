@@ -1,5 +1,8 @@
 //! One bounded application record; no copy of Blob's liveness or accounting state.
 
+#[cfg(test)]
+mod tests;
+
 use ic_blob_storage::{local::UploadRequest, protocol::Command};
 use ic_platform_types::Principal;
 use ic_storage::{DefaultMemoryImpl, RuntimeMemory, adapter::StableCell};
@@ -9,10 +12,11 @@ use crate::protocol::{DraftInput, DraftView, Error, Installation, Phase};
 
 pub(crate) const LIMITS: usize = 65_536;
 const INPUT_LIMITS: usize = 2048;
+const STATE_PREFIX: [u8; 13] = *b"blob-catalog\x01";
 
 #[derive(Deserialize, Serialize)]
 struct Record {
-    version: u32,
+    format: [u8; STATE_PREFIX.len()],
     installation: Principal,
     config: Installation,
     #[serde(deserialize_with = "ic_blob_storage::storage_codec::bounded_vec::<_, _, 16>")]
@@ -32,7 +36,7 @@ impl State {
     ) -> Self {
         validate_config(&config);
         let record = Record {
-            version: 3,
+            format: STATE_PREFIX,
             installation,
             config,
             drafts: vec![],
@@ -48,8 +52,9 @@ impl State {
     pub fn open(memory: RuntimeMemory<DefaultMemoryImpl>, installation: Principal) -> Self {
         ic_storage::stable_cell_payload_length(&memory, LIMITS).expect("bounded stable payload");
         let cell = StableCell::<Vec<u8>, _>::load(memory).expect("existing application record");
-        let record: Record = ic_blob_storage::storage_codec::decode(cell.get(), LIMITS, 3)
-            .expect("bounded application record");
+        let record: Record =
+            ic_blob_storage::storage_codec::decode_with_prefix(cell.get(), LIMITS, &STATE_PREFIX)
+                .expect("bounded application record");
 
         assert_eq!(record.installation, installation, "application identity");
         validate_config(&record.config);

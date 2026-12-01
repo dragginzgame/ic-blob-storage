@@ -14,8 +14,9 @@ local PocketIC subnets. `make build-reference-app` builds only the application;
 Cargo artifact paths are recorded in `target/blob-reference-app-artifacts.jsonl`.
 Set `BLOB_PREVIOUS_REFERENCE_APP` to a retained predecessor Wasm to install that
 artifact first and exercise catalog reopening with the current build during upgrade.
-Set `BLOB_INCOMPATIBLE_REFERENCE_APP` to a Wire 0.33 predecessor to exercise
-refusal of its earlier catalogue format. For Wire 0.32, select its artifact with
+Set `BLOB_INCOMPATIBLE_REFERENCE_APP` to an incompatible predecessor such as
+0.117.0 (unprefixed Postcard v3) or 0.115.0 (Wire 0.33) to exercise upgrade refusal.
+For Wire 0.32, select its artifact with
 `BLOB_PREVIOUS_REFERENCE_APP` and set `BLOB_PREVIOUS_REFERENCE_APP_POSITIONAL=1`.
 There is no public deployment command, browser UI or live provider upload in this slice.
 `blob app prepare-installation` prepares the paired init arguments offline;

@@ -18,6 +18,7 @@ use std::{
 };
 
 const LIMITS: usize = 8192;
+const INTENT_PREFIX: [u8; 17] = *b"blob-certificate\x01";
 
 #[derive(Args)]
 pub(crate) struct Input {
@@ -39,7 +40,7 @@ pub(crate) struct Dispatch {
 
 #[derive(Deserialize, Serialize)]
 struct Intent {
-    version: u8,
+    format: [u8; INTENT_PREFIX.len()],
     url: String,
     canister: Principal,
     uploader: Principal,
@@ -69,7 +70,7 @@ pub(crate) fn prepare(input: &Input) -> Result<String, String> {
         return Err("signed request exceeds custody budget".into());
     }
     let intent = Intent {
-        version: 3,
+        format: INTENT_PREFIX,
         url: input.target.network.url.to_string(),
         canister: input.target.canister,
         uploader: input.target.uploader,
@@ -102,15 +103,14 @@ pub(super) fn load(
     let target = &input.target;
     let directory = input.directory(agent);
     let held = files::directory(&directory, false)?;
-    let intent: Intent = ic_blob_storage::storage_codec::decode(
+    let intent: Intent = ic_blob_storage::storage_codec::decode_with_prefix(
         &files::read_at(&held, "intent.wire".as_ref(), LIMITS)?,
         LIMITS,
-        3,
+        &INTENT_PREFIX,
     )
     .map_err(|_| "invalid retained certificate intent")?;
     let packet = files::read_at(&held, "request.cbor".as_ref(), PACKET_LIMIT)?;
-    if intent.version != 3
-        || intent.url != target.network.url.as_str()
+    if intent.url != target.network.url.as_str()
         || intent.canister != target.canister
         || intent.uploader != target.uploader
         || intent.root != target.root

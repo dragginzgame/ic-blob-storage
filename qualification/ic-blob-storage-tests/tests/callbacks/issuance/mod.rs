@@ -1122,6 +1122,8 @@ async fn owned_transfer_authenticates_proof_verifies_read_and_refuses_process_re
             url.as_str(),
         ])
         .kill_on_drop(true);
+    let intent_path = claim.join("transfer/intent.wire");
+    let mut previous = Vec::new();
     for expected in ["verified-read", "replay-refused"] {
         let output = tokio::time::timeout(Duration::from_secs(30), client.output())
             .await
@@ -1137,6 +1139,13 @@ async fn owned_transfer_authenticates_proof_verifies_read_and_refuses_process_re
             std::fs::read(claim.join("transfer/certificate.cbor")).unwrap(),
             proof
         );
+        let intent = std::fs::read(&intent_path).unwrap();
+        if expected == "verified-read" {
+            previous = [&[3], intent.strip_prefix(b"blob-transfer\x01").unwrap()].concat();
+            std::fs::write(&intent_path, &previous).unwrap();
+        } else {
+            assert_eq!(intent, previous);
+        }
         client.arg("--replay");
     }
     // A verified read does not close the provider obligation after final release.

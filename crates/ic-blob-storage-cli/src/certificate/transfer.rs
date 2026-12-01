@@ -8,6 +8,8 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 
+const CLAIM_PREFIX: [u8; 14] = *b"blob-transfer\x01";
+
 #[derive(Args)]
 #[group(id = "transfer")]
 pub(crate) struct Input {
@@ -49,7 +51,7 @@ fn selector(value: &str) -> Result<String, String> {
 
 #[derive(Serialize)]
 struct Claim<'a> {
-    version: u8,
+    format: [u8; CLAIM_PREFIX.len()],
     original_request: &'a [u8],
     gateway: &'a str,
     project: &'a str,
@@ -81,7 +83,7 @@ pub(crate) fn claim(input: &Input) -> Result<String, String> {
     admit_reply(reply, &target.root)?;
     let intent = ic_blob_storage::storage_codec::encode(
         &Claim {
-            version: 3,
+            format: CLAIM_PREFIX,
             original_request: id.as_ref(),
             gateway: &input.gateway,
             project: &input.project,

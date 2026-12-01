@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.118.0] - Unreleased
+
+### ⚠️ Breaking changes
+
+- Certificate custody and transfer claims use distinct Postcard v1 prefixes.
+  Preserve earlier claims and their original CLI. Existing transfer directories
+  continue to bar replay.
+- Callback receipts and reference-app catalogs use separate Postcard v1 prefixes.
+  Use fresh backing and preserve earlier installations with their original artifacts.
+  [ic-blob-storage #11 — Hard-cut the remaining v3 certificate, callback and reference-app formats](https://github.com/dragginzgame/ic-blob-storage/issues/11).
+
+### 📦 Dependencies
+
+- Both Rust workspaces select IC Wire 0.34.4, Platform Runtime 0.23.31,
+  Platform Protocol 0.3.12, and IC Metrics 0.30.26.
+- Select Toko Tooling 0.47.1 in both Rust workspaces and bind the CLI to its snapshot.
+
 ## [0.117.0] - 2026-11-30
 
 ### ⚠️ Breaking changes

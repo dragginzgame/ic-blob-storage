@@ -11,16 +11,20 @@ The standalone host and embedded applications use the published ic-storage 0.80.
 
 Each owner writes one bounded Postcard payload to a governed stable cell. Reopening checks the cell envelope and declared length before allocating the payload, then validates the record and installation binding. Blob reconstructs reference counts, indexes and declared-byte usage from the retained records. The finite history limit makes rewriting and validating the complete record practical. Final release preserves historical identities and unresolved exposure.
 
-The Blob control record uses Postcard v1 and starts with `blob-control` followed
-by byte `0x01`. The reader checks the cell byte cap before loading the payload,
-then checks the prefix before decoding and requires complete consumption. Uploads,
-references and receipts have separate count limits during decoding. The callback,
-catalog and enrollment records retain their independently versioned formats.
+The control, callback and catalog records use separate Postcard v1 prefixes
+(`blob-control`, `blob-callbacks` and `blob-catalog`, each followed by byte `0x01`).
+Each reader checks the cell byte cap before loading the payload and then checks
+the prefix before decoding. Decoding requires complete consumption and enforces
+the collection limits. The private enrollment probe retains its own record format.
 
 Use fresh backing for the new Blob control format. An ordinary upgrade refuses
 untagged Postcard records from 0.116.0 and 0.116.1 and earlier Wire records,
 including historical Wire v1. Preserve those installations with their original
 artifacts and backing.
+
+The callback and catalog cutovers also require fresh backing. Their readers
+refuse the unprefixed Postcard v3 records written through 0.117.0. Keep retained
+acknowledgments and catalogs with their original backing and artifacts.
 
 ## Installation and upgrade
 

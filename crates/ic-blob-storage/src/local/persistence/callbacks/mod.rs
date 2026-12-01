@@ -24,10 +24,11 @@ pub const STORAGE_KEY: &str = "blob.callbacks.v1";
 pub const MAX_ROOTS: usize = MAX_RECORDS;
 
 const LIMITS: usize = 16_384;
+const RECEIPT_PREFIX: [u8; 15] = *b"blob-callbacks\x01";
 
 #[derive(Deserialize, Serialize)]
 struct Record {
-    version: u32,
+    format: [u8; RECEIPT_PREFIX.len()],
     installation: Principal,
     gateway: Principal,
     // Sorted unique roots, each bound to its original registered upload lifetime.
@@ -70,7 +71,7 @@ impl<M: Memory> Callbacks<M> {
             return Err(OpenError::Configuration);
         }
         let record = Record {
-            version: 3,
+            format: RECEIPT_PREFIX,
             installation: service.installation,
             gateway,
             acknowledged: vec![],
@@ -94,10 +95,10 @@ impl<M: Memory> Callbacks<M> {
     pub fn open(service: Service<M>, memory: RuntimeMemory<M>) -> Result<Self, OpenError> {
         let cell = load_cell(memory, LIMITS)?;
         let record: Record =
-            crate::storage_codec::decode(cell.get(), LIMITS, 3).map_err(OpenError::Codec)?;
+            crate::storage_codec::decode_with_prefix(cell.get(), LIMITS, &RECEIPT_PREFIX)
+                .map_err(OpenError::Codec)?;
         valid_principal(record.gateway).map_err(|_| OpenError::Record)?;
-        if record.version != 3
-            || record.installation != service.installation
+        if record.installation != service.installation
             || record.gateway == service.installation
             || record.acknowledged.len() > MAX_RECORDS
             || record
