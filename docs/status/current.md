@@ -1,12 +1,12 @@
-# Current status — 2026-11-30
+# Current status — 2026-12-01
 
 ## Delivery and active work
 
-**0.117.0 is published** for all five product crates. See the
-[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.117.0),
-`target/01170-release/registry-verified.json`, `target/publication/provenance-01170/`,
-`target/validation/blob.29Ri17/proof.json` and
-[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46387199122).
+**0.118.0 is published** for all five product crates. See the
+[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.118.0),
+`target/01180-release/registry-verified.json`, `target/publication/provenance-01180/`,
+`target/validation/blob.PH2yze/proof.json` and
+[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46762364977).
 
 The 0.116.0 tagged hosts refused populated 0.115.0 installs and preserved module
 and stable bytes. See `target/01160-release/old-{host,app}-refusal.log`.
@@ -28,6 +28,10 @@ Preserve existing installations with their original artifacts. The tagged
 stable bytes, maintenance attempt and exposure. See the
 [stable storage contract](../design/stable-storage.md) and
 `target/01170-release/old-host-refusal.log`.
+The 0.118.0 callback and catalog records also require fresh backing. The tagged
+app refused a populated 0.117.0 upgrade and preserved the module, stable bytes,
+and saved draft. See `target/01180-release/tagged-app-refusal.log`. Keep earlier
+certificate and transfer claims with their original CLI.
 The separate [Blob Wire crate](../../crates/ic-blob-storage-wire/README.md) owns
 the typed RPC contracts and native schema projections over IC Wire 0.34.
 [Canic #133](https://github.com/dragginzgame/canic/issues/133) tracks downstream
@@ -106,7 +110,7 @@ selection is explicit; the existing named signer was used without exporting keys
 
 ## Review and limitations
 
-The 0.117.0 tagged Wasms matched the reviewed callable API. The eight Wire manifests
+The 0.118.0 tagged Wasms matched the reviewed callable API. The eight Wire manifests
 add fixed-layout annotations to the existing Serde layouts.
 Hosts own log retention and the metrics heap, and their Storage leases carry
 the durable state. The published CLI archive fingerprints the installed Toko
