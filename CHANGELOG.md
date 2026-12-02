@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.118.1] - Unreleased
+## [0.118.1] - 2026-12-02
 
 ### 🔧 Tooling
 
