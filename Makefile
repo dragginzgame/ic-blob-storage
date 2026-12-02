@@ -16,7 +16,7 @@ CARGO_PUBLISH_VERIFY_TARGETS := toko-tooling-check tooling-binding-check publica
 include vendor/toko-tooling/make/consumer.mk
 include vendor/toko-tooling/make/cargo-dependencies.mk
 
-.PHONY: help deps update clippy clippy-qualification test-references test-caffeine test-local test-cli example-local test-example-local docs-check docs-qualification-check documentation-links-check ci qualification-tooling-check install-test-server test-server-check clippy-host build-host test-standalone test-capacity blob build-cli test-management build-reply-probe test-endpoints test-signed build-reference-app test-application build-enrollment-probe test-enrollment
+.PHONY: help deps clippy clippy-qualification test-references test-caffeine test-local test-cli example-local test-example-local docs-check docs-qualification-check documentation-links-check ci qualification-tooling-check install-test-server test-server-check clippy-host build-host test-standalone test-capacity blob build-cli test-management build-reply-probe test-endpoints test-signed build-reference-app test-application build-enrollment-probe test-enrollment
 .PHONY: build-callback-probe test-callbacks test-browser test-browser-runtime test-browser-application install-browser-tools browser-tools-check
 .PHONY: dependency-pins-check
 
@@ -52,7 +52,7 @@ help:
 	  'make documentation-links-check   Check repository Markdown links' \
 	  'make deps                        Fetch the locked dependencies' \
 	  'make deps-list                   List product package versions and groups' \
-	  'make update / deps-update        Update Cargo locks within manifest requirements' \
+	  'make deps-update                 Update Cargo locks within manifest requirements' \
 	  'make toko-tooling-update          Install the Cargo-selected tooling snapshot' \
 	  'make release-patch/minor/major    Validate, version and deliver to GitHub' \
 	  'make publish-check / publish     Check / publish the tagged product crates' \
@@ -62,8 +62,6 @@ help:
 deps:
 	cargo fetch --locked
 	cargo fetch --locked --manifest-path qualification/Cargo.toml
-
-update: deps-update
 
 clippy:
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --workspace --all-targets --all-features -- -D warnings

@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.118.1] - Unreleased
+
+### 🔧 Tooling
+
+- Use `make deps-update` as the sole Cargo lock update command. It supports
+  `DEPENDENCY_PACKAGE` and `DEPENDENCY_PRECISE` for targeted updates.
+  [ic-blob-storage #12 — Remove the update alias and document deps-update as the single entrypoint](https://github.com/dragginzgame/ic-blob-storage/issues/12).
+- Adopt Toko Tooling 0.47.3 in both workspaces and refresh the CLI's snapshot checksum.
+
+### 📦 Dependencies
+
+- Both Rust workspaces lock IC Wire 0.34.5, Platform 0.35.2, Storage 0.80.7, and
+  IC Logging 0.26.3.
+
 ## [0.118.0] - 2026-12-01
 
 ### ⚠️ Breaking changes

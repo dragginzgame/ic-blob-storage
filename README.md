@@ -107,13 +107,13 @@ executable is `blob`. Rust 1.100.0 or newer and Cargo’s bin directory on PATH 
 required. Guarded maintenance still needs the matching source checkout and tools.
 
 Blob’s public Rust records use Platform Types 0.21.6, with Runtime 0.23.31
-in the hosts, Platform 0.35.1 for signed transport/proof custody and Protocol 0.3.12
+in the hosts, Platform 0.35.2 for signed transport/proof custody and Protocol 0.3.12
 for Caffeine and management codecs. No legacy Platform remains in the product.
 Installed tests select Testkit 0.111.0 and Host Process 0.81.7. See the [qualification lockfile](qualification/Cargo.lock).
 See the [integration boundary](docs/design/application-boundary.md#types-0212-integration).
 
 The workspace has five product crates under `crates/`, Rust 1.100.0 / edition 2024
-and published Toko Tooling 0.47.1. Both workspaces lock IC Wire 0.34.4 for callable frames. Rust hosts use
+and published Toko Tooling 0.47.3. Both workspaces lock IC Wire 0.34.5 for callable frames. Rust hosts use
 `ic_blob_storage_wire::frame` with Wire 0.34 and regenerate clients for the
 sparse message roots. GitHub development uses the `main` branch of
 `dragginzgame/ic-blob-storage`. Releases use the shared Toko workflow; there is no production deployment configuration.
@@ -198,11 +198,10 @@ It does not establish live gateway membership, provider
 acceptance of recovered proof, deletion or billing closure.
 
 `make deps-list` lists product package versions and release groups. Add
-`DEPENDENCY_MANIFEST=qualification/Cargo.toml` to include qualification packages. `make update`
-delegates to Toko Tooling's `make deps-update` (`cargo update -v`), updating locks
-within the manifest requirements. To select one dependency, use
-`make update DEPENDENCY_PACKAGE=toko-tooling`; `DEPENDENCY_PRECISE` optionally
-selects a version allowed by its manifest requirement.
+`DEPENDENCY_MANIFEST=qualification/Cargo.toml` to include qualification packages.
+`make deps-update` uses Cargo to update both locks within their manifest requirements.
+Use `make deps-update DEPENDENCY_PACKAGE=toko-tooling` to select one dependency.
+Add `DEPENDENCY_PRECISE=<version>` to select a version allowed by the manifests.
 `make dependency-pins-check` admits Cargo declarations/inheritance in both
 workspaces, tracked lockfiles and GitHub action pins. It is part of `make ci`;
 it does not replace locked dependency preparation or behavior tests.
