@@ -1,12 +1,12 @@
-# Current status — 2026-12-01
+# Current status — 2026-12-02
 
 ## Delivery and active work
 
-**0.118.0 is published** for all five product crates. See the
-[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.118.0),
-`target/01180-release/registry-verified.json`, `target/publication/provenance-01180/`,
-`target/validation/blob.PH2yze/proof.json` and
-[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46762364977).
+**0.118.1 is published** for all five product crates. See the
+[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.118.1),
+`target/01181-release/registry-verified.json`, `target/publication/provenance-01181/`,
+`target/validation/blob.30IP9l/proof.json` and
+[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/46883258563).
 
 The 0.116.0 tagged hosts refused populated 0.115.0 installs and preserved module
 and stable bytes. See `target/01160-release/old-{host,app}-refusal.log`.
