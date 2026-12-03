@@ -2,11 +2,11 @@
 
 ## Delivery and active work
 
-**0.118.2 is published** for all five product crates. See the
-[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.118.2),
-`target/01182-release/registry-verified.json`, `target/publication/provenance-01182-verified/`,
-`target/validation/blob.j0fXjM/proof.json` and
-[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/47071064166).
+**0.118.3 is published** for all five product crates. See the
+[release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.118.3),
+`target/01183-release/registry-verified.json`, `target/publication/provenance-01183/`,
+`target/validation/blob.WELsTG/proof.json` and
+[release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/47184477067).
 
 The 0.116.0 tagged hosts refused populated 0.115.0 installs and preserved module
 and stable bytes. See `target/01160-release/old-{host,app}-refusal.log`.
