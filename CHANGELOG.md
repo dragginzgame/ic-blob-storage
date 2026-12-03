@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.118.3] - Unreleased
+
+### 🔧 Tooling
+
+- Adopt Toko Tooling 0.47.5 in both workspaces and refresh the CLI's snapshot
+  checksum.
+
+### 📦 Dependencies
+
+- Both Rust workspaces lock IC Wire 0.34.7, Storage 0.80.9, and rustls 0.23.48.
+
+### 📚 Documentation
+
+- Shorten the current application and Caffeine guides while keeping historical
+  integration and provider custody evidence available at a pinned revision.
+
 ## [0.118.2] - 2026-12-03
 
 ### 🔧 Tooling
@@ -967,7 +983,7 @@ cargo run --offline --locked --manifest-path qualification/Cargo.toml \
 
 For a retained response, use the same example with
 `decode --method inspect --reply-hex HEX`. These are private qualification frames,
-not a live enrollment recipe. See the [probe contract and installation witness](docs/design/caffeine-contract-review.md#single-use-enrollment-probe--local-qualification-for-01008).
+not a live enrollment recipe. See the [probe contract and installation witness](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#single-use-enrollment-probe--local-qualification-for-01008).
 Classify the retained provider refusal offline with:
 
 ```sh

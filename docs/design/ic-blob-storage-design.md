@@ -70,12 +70,12 @@ The selected candidate is an independently installed Rust host using Caffeine
 storage. DFINITY now supplies a reviewed public Rust deployment, funding and
 account-linking recipe; anonymous mainnet reads confirm the advertised Cashier
 interface and successful gateway/price queries. See the
-[independent qualification review](caffeine-contract-review.md#independent-qualification--2026-11-15)
+[independent qualification review](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#independent-qualification--2026-11-15)
 for pinned source, observations and limits. This supersedes the earlier absence
 of an enrollment recipe. The separate payer/owner path is the next bootstrap
 candidate; no automatic funding subsystem is added to Blob.
 
-The [fresh payer funding witness](caffeine-contract-review.md#fresh-payer-funding-witness--2026-11-15)
+The [fresh payer funding witness](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#fresh-payer-funding-witness--2026-11-15)
 now establishes one acknowledged deposit/credit path. **Fresh owner enrollment
 and the full provider contract remain unqualified.** The
 maintainer directs independent research and experiments without Caffeine outreach;
@@ -224,10 +224,10 @@ Blob service and the shared Wire crate.
 The [Canic adapter handoff](application-boundary.md#canic-adapter-handoff) maps the
 current Service API to a first embedded catalog witness, including trusted local
 authority, one Storage bootstrap and atomic catalog/reference failures. Its
-[composed witness review](application-boundary.md#composed-witness-reviewed--2026-11-15)
+[composed witness review](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#composed-witness-reviewed--2026-11-15)
 records Canic's implemented adapter and installed local evidence, separately from
 the still-open fleet management and provider journey. The
-[current fleet integration handoff](application-boundary.md#fleet-integration-handoff--2026-11-16)
+[current fleet integration handoff](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#fleet-integration-handoff--2026-11-16)
 records its completed immutable source pin and the owning Canic implementation issues.
 
 The [reference application](reference-application.md) owns its bounded drafts,
@@ -978,7 +978,7 @@ Current progress is by accepted capability, not a percentage of code written:
 | D0 | Open; published Rust recipe/current ABI, funded payer and owner-origin refusal witnessed | Supported account arrangement, callback/object scope, enforced bounds, authority recovery/lifetime and charge closure |
 | D1 | Local policy, durable host/application, maintenance and owned-client upload/read/catalog composition witnessed | Selected D0 contract and qualified production host/client arrangement; local peers do not establish provider semantics |
 | D2 | Payer/owner funding and probe installation retained; one owner call refused, relationship removed, missing-tree GET observed; no positive upload | Storage-owned retained-image transition and qualified host/account admission before any live upload |
-| D3 | Partial: Canic-owned adapter and embedded catalog have installed local composition evidence; immutable source pin implemented and standalone independence preserved | Requalify current supplier adoption; [fleet initialization/maintenance](application-boundary.md#fleet-integration-handoff--2026-11-16); integrated provider journey |
+| D3 | Partial: Canic-owned adapter and embedded catalog have installed local composition evidence; immutable source pin implemented and standalone independence preserved | Requalify current supplier adoption; [fleet initialization/maintenance](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#fleet-integration-handoff--2026-11-16); integrated provider journey |
 | D4 | Not claimed; finite history and small-store limits remain explicit | Representative workload measurements and a qualified retention/compaction and operating policy |
 
 The [standalone capacity measurements](standalone-capacity.md) qualify the existing
@@ -1213,7 +1213,7 @@ opened or reverified. Read its LEGACY.md before separately authorized recovery.
 | `make test-application` | Durable application catalog, actual inter-canister identity, cancellation during replicated inspection, interrupted cleanup, bounded history and same-format application upgrade | Provider transfer, certificate recovery, arbitrary migration or snapshot continuity |
 | `make test-management` | Actual native custody, original-request observation, stop/upgrade/start/activation and populated state across a different artifact hash | Mainnet, macOS execution, fresh provisioning, arbitrary replacement compatibility or controller bypass |
 
-Canic's [composed witness review](application-boundary.md#composed-witness-reviewed--2026-11-15)
+Canic's [composed witness review](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#composed-witness-reviewed--2026-11-15)
 records its adapter, embedded catalog and retained installed evidence. Canic owns
 that qualification; this repository does not duplicate its suite or claim fleet
 management is complete. Blob owns service semantics. Public provider

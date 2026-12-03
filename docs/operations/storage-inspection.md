@@ -166,7 +166,7 @@ Select the Cashier explicitly in trusted project configuration for the intended
 IC network and provider. The recorded mainnet Cashier is
 `72ch2-fiaaa-aaaar-qbsvq-cai`. Verify its identity and selected ABI independently
 before use. Treat a gateway error or client field as diagnostic input only.
-[Recorded Cashier interface](../design/caffeine-contract-review.md#independent-qualification--2026-11-15)
+[Recorded Cashier interface](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#independent-qualification--2026-11-15)
 
 For the project balance, the project canister can expose an update that reads
 Cashier without mutating either account. The project checks the creator or
@@ -215,8 +215,8 @@ target and is outside this authorization. The account's separate persisted
 target setting can affect refill behavior. A null account setting selects the
 provider default according to the retained CLI evidence. Neither field bounds
 lifetime spending. This procedure leaves account settings as they were.
-[Classic call evidence](../design/caffeine-contract-review.md#canic-legacy-protocol-evidence--2026-11-15)
-· [Target-setting evidence](../design/caffeine-contract-review.md#published-cli-contract-findings-and-bounded-link-experiment--2026-11-15)
+[Classic call evidence](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#canic-legacy-protocol-evidence--2026-11-15)
+· [Target-setting evidence](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#published-cli-contract-findings-and-bounded-link-experiment--2026-11-15)
 
 Durably record the one approved attempt before dispatch, including the project,
 Cashier, exact encoded arguments, attachment and attempt identity. Retain the
@@ -237,7 +237,7 @@ returned `TopUpWithoutCycles`. Removal left the credit in place. The two paths
 provide no universal minimum, lifetime spending cap or successful upload
 admission. Payer selection, payment size, reserve, and any later attempt require
 the consuming application or operator's decision.
-[Supplier pilot](../design/caffeine-contract-review.md#link-allocation-and-owner-call-witness--2026-11-15)
+[Supplier pilot](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#link-allocation-and-owner-call-witness--2026-11-15)
 
 #### Evidence for a funded trial
 

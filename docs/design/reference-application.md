@@ -233,7 +233,7 @@ this transport fault stays local to the installation test. Its task and connecti
 are aborted on early exit and explicitly joined on success.
 
 For Canic's embedded catalog, use the
-[Canic integration handoff](application-boundary.md#fleet-integration-handoff--2026-11-16).
+[Canic integration handoff](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#fleet-integration-handoff--2026-11-16).
 That application owns a different combined init type; these paired files do not
 configure it. The shared `app` CLI spelling does not unify application schemas.
 

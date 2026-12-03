@@ -55,7 +55,7 @@ stable-memory boundary. Keep that adapter downstream.
 D0 remains open for supported enrollment, namespace/scope, enforced bounds, proof
 recovery/lifetime and charge closure. D1/D3 remain partial; D2 has no positive live
 gateway/upload witness. Preserve declared-byte accounting, unresolved exposure
-and unfrozen API/persistence. [Contract review](../design/caffeine-contract-review.md#independent-qualification--2026-11-15)
+and unfrozen API/persistence. [Contract review](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#independent-qualification--2026-11-15)
 and [compact observation](../design/caffeine-observation.json) own provider evidence.
 Caffeine calls and `canic-mainnet` remain authorized only with concrete bounded
 operations and original effect custody. No outreach, key export, implicit retry,

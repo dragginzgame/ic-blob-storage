@@ -17,8 +17,7 @@ Read [the current handoff](docs/status/current.md) first.
   legacy repository. Never resume or import them through this fresh checkout.
 - There is an experimental local standalone host, but no frozen API, migration
   or production deployment runner yet.
-  Product versions are coordinated at the root; `0.100.0` was the first GitHub
-  checkpoint. The maintainer authorized crates.io delivery on 2026-11-16.
+  Product versions are coordinated at the root.
   The changelog and release records own delivered versions.
   Existing crates.io versions are not reset by this rewrite.
 - Work and release directly on `main`. Use version tags for release checkpoints;
