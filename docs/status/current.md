@@ -15,7 +15,10 @@ and stable bytes. See `target/01160-release/old-{host,app}-refusal.log`.
 
 Embedding hosts can now mount the [Caffeine certificate adapter](../../crates/ic-blob-storage/README.md#embedding-the-caffeine-upload-update).
 The installed qualification host accepted the Caffeine SDK 1.1.2 request only for
-the reserved uploader. Project integration and live gateway upload/readback remain downstream work.
+the reserved uploader. Toko staging reached certificate issuance and received a
+missing-owner-account 403 on tree admission. Use the
+[Cashier diagnosis and self-funding procedure](../operations/storage-inspection.md#gateway-403-for-a-missing-project-account).
+A funded upload and readback remain downstream work.
 
 Keep populated 0.110.0 installations on their original backing and code until migration
 is qualified. The 0.110.0 → 0.111.0 refusal preserved module, stable bytes, maintenance

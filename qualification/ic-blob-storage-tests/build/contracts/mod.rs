@@ -1,9 +1,7 @@
 //! Qualify the product schemas against the mounted methods.
 mod mounts;
-#[path = "../schema/mod.rs"]
-mod schema;
+use crate::schema::{self, Names};
 use quote::quote;
-use schema::Names;
 use syn::parse_quote;
 fn read(path: &str) -> Vec<syn::Item> {
     schema::read(&format!("../../crates/{path}"))
@@ -21,8 +19,7 @@ pub(super) fn generate() {
     let generated = out.join("blob-schemas.rs");
     std::fs::write(&generated, product.to_string()).unwrap();
     assert!(
-        normalized(proc_macro2::TokenStream::from_str(&reviewed).unwrap())
-            == normalized(product.clone()),
+        normalized(proc_macro2::TokenStream::from_str(&reviewed).unwrap()) == normalized(product),
         "review and refresh the Blob Wire schemas from {}",
         generated.display()
     );
@@ -32,12 +29,7 @@ pub(super) fn generate() {
         &parse_quote!(ic_blob_storage_reference_app::protocol),
     );
     let mounts = mounts::generate();
-    let out = std::env::var_os("OUT_DIR").unwrap();
-    std::fs::write(
-        std::path::Path::new(&out).join("contracts.rs"),
-        quote!(#product #app #mounts).to_string(),
-    )
-    .unwrap();
+    std::fs::write(out.join("contracts.rs"), quote!(#app #mounts).to_string()).unwrap();
 }
 
 // Compare declaration tokens while allowing rustfmt to sort imports and add commas.

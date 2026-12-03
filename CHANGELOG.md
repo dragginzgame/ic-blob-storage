@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.118.2] - Unreleased
+
+### 🔧 Tooling
+
+- Adopt Toko Tooling 0.47.4 in both workspaces and refresh the CLI's snapshot
+  checksum. The installed LOC reporter includes Markdown counts and rankings.
+
+### 📦 Dependencies
+
+- Both Rust workspaces lock IC Wire 0.34.6, Storage 0.80.8, IC Logging 0.26.4,
+  and IC Metrics 0.30.27. Installed qualification locks IC Testkit 0.111.1.
+
+### 📚 Documentation
+
+- Document how embedding projects diagnose a missing Cashier account, authorize
+  one project-origin payment, and verify a separately authorized funded trial.
+  [ic-blob-storage #15 — Diagnose a missing Cashier account](https://github.com/dragginzgame/ic-blob-storage/issues/15).
+- Define version selection and registry authority in the release procedure
+  for a maintainer's GitHub checkpoint request.
+  [ic-blob-storage #16 — Clarify version selection and publication authority](https://github.com/dragginzgame/ic-blob-storage/issues/16).
+- Lead with the current application contract and local walkthrough, and label
+  the Caffeine review as design history with open provider decisions.
+  [ic-blob-storage #14 — Distinguish the current Blob contract from the Caffeine review history](https://github.com/dragginzgame/ic-blob-storage/issues/14).
+
+### 🧪 Testing
+
+- Qualify callable Blob methods through the packaged Wire inspection API and
+  keep the codec-generation test in its own module.
+  [ic-blob-storage #13 — Stop importing Wire product source by path in qualification](https://github.com/dragginzgame/ic-blob-storage/issues/13).
+
 ## [0.118.1] - 2026-12-02
 
 ### 🔧 Tooling

@@ -149,6 +149,109 @@ that key, obtained from your owned simulator; neither command fetches a new trus
 root from its endpoint. Queries have a 30-second deadline. They are observations,
 not consensus-certified state receipts or permission for a subsequent mutation.
 
+### Gateway 403 for a missing project account
+
+Start with the owner canister bound to the original upload certificate. Compare
+that issuer with the owner named by the gateway. Preserve the raw tree response
+(status, headers, and body), time, gateway, owner, project namespace, original
+request/proof reference and root in the application's existing custody. A mismatch
+requires resolving the original identity before checking or funding an account.
+On December 3, 2026, Toko staging obtained a project certificate for `abc`.
+Tree admission returned HTTP 403 with “Owner does not have an account with the
+cashier”; the trial stopped before byte storage or GET verification. A later
+external CLI lookup returned `NotAuthorized(ErrorDetail)`, leaving the current
+account state unknown. [Staging report and follow-up](https://github.com/dragginzgame/ic-blob-storage/issues/15)
+
+Select the Cashier explicitly in trusted project configuration for the intended
+IC network and provider. The recorded mainnet Cashier is
+`72ch2-fiaaa-aaaar-qbsvq-cai`. Verify its identity and selected ABI independently
+before use. Treat a gateway error or client field as diagnostic input only.
+[Recorded Cashier interface](../design/caffeine-contract-review.md#independent-qualification--2026-11-15)
+
+For the project balance, the project canister can expose an update that reads
+Cashier without mutating either account. The project checks the creator or
+operator's permission and calls the configured Cashier from that update, with
+the account set to its own canister principal. Use Platform Protocol 0.3.12's
+`caffeine::AccountRequest::encode` for `account_info_get_v1` and
+`caffeine::decode_account` with explicit reply limits. Require
+`account_owner_id` to match the project before showing the `cycle_balance` as
+a signed integer alongside the observation time. The external CLI can inspect
+an account with a provider-authorized identity. Calling as the project canister
+requires the consuming host's project operation.
+The project-origin read still needs a successful observation for that project.
+
+| Observation | Interpretation |
+| --- | --- |
+| The gateway names the certificate owner in the missing-account 403 | Tree admission was refused at that time. |
+| Owner-origin Cashier lookup returns `AccountNotFound` | Cashier reported the selected account absent at read time. |
+| Cashier returns a valid account for the exact owner | The signed balance is observed owner credit or debt. A zero balance still describes an existing account. |
+| Cashier returns a budget for the exact owner and gateway | This is a separate gateway-specific observation. The observed value establishes neither tree admission nor a spending limit. |
+| `NotAuthorized`, transport failure, malformed reply, or owner mismatch | Current account state is unknown. Keep the typed error or failure evidence. |
+
+Blob's CLI and the selected Platform codec expose account info, including its
+balance, but no owner-origin wrapper or per-gateway budget projection. The
+[retained Cashier DID](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/docs/evidence/caffeine-cashier.did#L265)
+records `budget_get_v1` with `{ owner_id; gateway_id : opt GatewayId }`.
+Where the provider permits that read, select the actual gateway explicitly.
+Leave the gateway budget unknown if that specific observation is unavailable.
+
+#### One authorized payment from the project
+
+Toko selected self-funding. The project registry supplies opening canister
+cycles. The creator authorizes each later payment from the project's available
+cycles. The consumer checks that authority, chooses the positive attachment
+and local execution reserve, and confirms the reserve still holds before
+dispatch. There is no recurring registry payment, payer link, or refill timer
+in this flow. [Maintainer decision](https://github.com/dragginzgame/ic-blob-storage/issues/15#issuecomment-7371812448)
+
+For the historical Classic call shape, the project calls `account_top_up_v1`
+as itself, attaching exactly the approved cycles. Use
+`caffeine::encode_top_up(Some(&args), maximum_bytes)` with
+`TopUpArgs { account: Some(project_principal), target_balance: None }`.
+Derive `project_principal` from the canister's own identity. Keep the outer
+option and supply no caller-selected payee. This is the historical one-time
+attachment profile. An explicit `target_balance` requests a provider balance
+target and is outside this authorization. The account's separate persisted
+target setting can affect refill behavior. A null account setting selects the
+provider default according to the retained CLI evidence. Neither field bounds
+lifetime spending. This procedure leaves account settings as they were.
+[Classic call evidence](../design/caffeine-contract-review.md#canic-legacy-protocol-evidence--2026-11-15)
+· [Target-setting evidence](../design/caffeine-contract-review.md#published-cli-contract-findings-and-bounded-link-experiment--2026-11-15)
+
+Durably record the one approved attempt before dispatch, including the project,
+Cashier, exact encoded arguments, attachment and attempt identity. Retain the
+original result and any cycles-refunded observation available to the project.
+Use bounded `caffeine::decode_top_up_result` and keep a typed provider refusal
+distinct from transport or decoding failure. An opaque `Ok` acknowledges the
+call. Read the same owner's account separately to observe credit. After a lost
+reply, recover the original retained result if possible and consult any
+provider audit evidence that can be bound to this exact payment. A balance
+change or gateway budget alone cannot attribute credit to the attempt. Keep
+the outcome **unknown** when attribution is unavailable. A refusal or unknown
+outcome supplies no authority to retry.
+
+Classic supplies historical evidence for the project-origin call with attached
+cycles. The rewrite's pilot exercised a separate payer link. The link itself
+allocated 1B cycles to the owner before the zero-attachment project call
+returned `TopUpWithoutCycles`. Removal left the credit in place. The two paths
+provide no universal minimum, lifetime spending cap or successful upload
+admission. Payer selection, payment size, reserve, and any later attempt require
+the consuming application or operator's decision.
+[Supplier pilot](../design/caffeine-contract-review.md#link-allocation-and-owner-call-witness--2026-11-15)
+
+#### Evidence for a funded trial
+
+A separately authorized trial should retain an owner-matched Cashier
+observation and use the same project as both certificate issuer and gateway
+owner. Keep the original grant and declaration, successful tree admission,
+completed byte transfer, and a GET for that owner and root verified against
+the original root, length, and metadata. Record the time and raw gateway
+outcomes for each step. This witnesses admission, transfer and readability for
+that trial. A catalogue that requires provider confirmation still needs the
+separate completion and recovery evidence.
+[Catalogue completion criteria](../design/caffeine-contract-review.md#catalogue-completion-and-recovery)
+· [Blob #6](https://github.com/dragginzgame/ic-blob-storage/issues/6)
+
 ## Prepare and dispatch an original certificate request
 
 These experimental commands target the root-only issuer profile in the local

@@ -30,6 +30,9 @@ captured from the IC runtime. Return the decoded root only on success. Trap on
 decode, registration or encoding failure so the update rolls back atomically.
 The SDK obtains the certified ingress response from the replica.
 
+For a gateway refusal naming a missing owner account, see the
+[embedding project Cashier procedure](../../docs/operations/storage-inspection.md#gateway-403-for-a-missing-project-account).
+
 ## Catalogue upload decisions
 
 Keep the original upload ID, uploader, object root and installation. After a

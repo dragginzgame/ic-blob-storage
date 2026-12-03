@@ -23,13 +23,9 @@ Read [the current handoff](docs/status/current.md) first.
   Existing crates.io versions are not reset by this rewrite.
 - Work and release directly on `main`. Use version tags for release checkpoints;
   do not create version branches unless the maintainer explicitly requests one.
-- In this repository, a maintainer request to "push" means a new GitHub version
-  checkpoint: increment the current patch version unless an exact version is
-  specified, finalize its changelog and push the coordinated product version and
-  both lockfile updates. Preserve independent qualification package versions.
-  Delivery-only handoff/review commits belong to that same checkpoint and do not
-  trigger another version increment. Product releases now include crates.io
-  publication; qualification remains private. Follow the [release procedure](docs/operations/releases.md).
+- A maintainer request to "push" selects a GitHub version checkpoint. The
+  [release procedure](docs/operations/releases.md#maintainer-requests-and-version-selection)
+  owns version selection, Git and registry authority, and checkpoint follow-up.
 - Production crates belong under `crates/`. Add qualification packages only for
   real installed behavior; do not create tooling-holder packages or placeholder
   tests. Use Rust 1.100.0 and edition 2024 with the inherited common lint policy.

@@ -91,7 +91,11 @@ pub(super) fn generate() -> TokenStream {
                     })
                     .expect("mounted Wire ID");
                     calls.push(
-                        quote!(add::<#request, #reply>(&mut contracts, #name, #mode, #value, #bytes, #request_budget, #reply_budget)?;),
+                        quote! {
+                            add::<<#request as projection::Project>::Schema, <#reply as projection::Project>::Schema>(
+                                &mut contracts, #name, #mode, #value, #bytes, #request_budget, #reply_budget,
+                            )?;
+                        },
                     );
                 } else {
                     let Expr::Path(decode) = option("decode") else {

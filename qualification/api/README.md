@@ -25,10 +25,16 @@ and Serde attributes for `WireSchema`, which describes the fixed Serde body.
 It also compares the generated Blob declarations with the reviewed
 [packaged schema snapshot](../../crates/ic-blob-storage-wire/src/schemas.rs).
 When the fixed bodies change, the qualifier prints the generated candidate path
-for review and replacement. Each request and reply is registered under a sparse Wire `Message` root. The [exporter](../ic-blob-storage-tests/examples/callable-api.rs)
-uses Wire's validated registry and format-1 manifest writer. Wire budgets in
+for review and replacement. The [exporter](../ic-blob-storage-tests/examples/callable-api/main.rs)
+uses the packaged inspection API for Blob contracts and nested Blob field
+schemas. It registers each schema under a sparse Wire `Message` root and uses
+Wire's validated registry and format-1 manifest writer. Wire budgets in
 these files exclude the frame header. The native allocation budget is outside
 Wire's manifest format.
+
+The packaged schemas use Wire's reference names for their Rust type paths.
+When qualification switched to the packaged schemas, all eight resolved method
+schemas and both Wasm export inventories matched the previous baseline.
 
 The Wire 0.31.1 baseline adds the `fixed: true` annotations to the existing
 ordinary Serde layouts. Removing those annotations reproduces the previous

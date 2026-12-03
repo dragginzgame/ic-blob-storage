@@ -1,10 +1,14 @@
 //! Render the public methods of the two product release Wasms for PR comparison.
 
-#[path = "../../../crates/ic-blob-storage-wire/src/projection.rs"]
 mod projection;
 
 use clap::Parser;
+use ic_blob_storage_wire::{
+    Contract,
+    inspection::{RequestSchema, ResponseSchema},
+};
 use ic_host_artifacts::{Length, methods};
+use ic_wire::typescript::Wire;
 use std::{error::Error, fs::File, io::Write, path::PathBuf};
 
 ///
@@ -69,9 +73,9 @@ fn add_contract<C, I, O>(
     mount_bytes: usize,
 ) -> Result<(), Box<dyn Error>>
 where
-    C: ic_blob_storage_wire::Contract<Request = I, Response = O>,
-    I: projection::Project,
-    O: projection::Project,
+    C: Contract<Request = I, Response = O>,
+    RequestSchema<C>: Wire,
+    ResponseSchema<C>: Wire,
 {
     assert_eq!(C::NAME, name, "standalone export name");
     assert_eq!(
@@ -79,7 +83,7 @@ where
         mount_bytes,
         "standalone request copy cap"
     );
-    add::<I, O>(
+    add::<RequestSchema<C>, ResponseSchema<C>>(
         contracts,
         name,
         mode,
@@ -90,7 +94,7 @@ where
     )
 }
 
-fn add<I: projection::Project, O: projection::Project>(
+fn add<I: Wire, O: Wire>(
     contracts: &mut Contracts,
     name: &str,
     mode: &str,
@@ -104,8 +108,8 @@ fn add<I: projection::Project, O: projection::Project>(
     let mut registry =
         SchemaRegistry::new(Default::default()).map_err(|e| format!("{name}: {e:?}"))?;
     registry
-        .register::<ic_wire::Message<I::Schema>>("Request")
-        .and_then(|()| registry.register::<ic_wire::Message<O::Schema>>("Reply"))
+        .register::<ic_wire::Message<I>>("Request")
+        .and_then(|()| registry.register::<ic_wire::Message<O>>("Reply"))
         .map_err(|e| format!("{name}: {e:?}"))?;
     let graph = registry.finish().map_err(|e| format!("{name}: {e:?}"))?;
     let payload_limits =

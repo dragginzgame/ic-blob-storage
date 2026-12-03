@@ -1,21 +1,31 @@
 # Caffeine integration contract review
 
-Source review, mainnet reads, bounded funding/linking and a single-use Rust probe,
-updated 2026-11-15.
-This is the provider evidence companion to the
-[rewrite design](ic-blob-storage-design.md#d0-first-gate-supported-independent-caffeine-access),
-not a selected production protocol or a complete provider qualification.
+This design and qualification history records provider observations, selective
+legacy reuse, local experiments, and proposed acceptance criteria. Versioned
+recovery notes apply to their original artifacts and custody. For current
+integration and next actions, see the
+[application contract](application-boundary.md#callers-and-placement) and
+[current status](../status/current.md).
 
-**Finding:** DFINITY publishes an independent Rust integration and account-linking
-recipe. Anonymous mainnet reads now confirm the advertised Cashier ABI, gateway
-principal and price list. This supersedes the earlier search's lack of a public
-Rust enrollment recipe. A fresh payer deposit/credit now succeeds with retained
-request custody. The installed Rust probe now has a retained owner-origin refusal;
-a temporary payer link allocated 1B and was removed. An absent-object HTTP read
-returned 404. Positive upload admission, provider enforcement, safe recovery and
-final closure remain unqualified. Proceed through independent qualification;
-provider correspondence is not a prerequisite. Keep API/persistence experimental
-and do not describe the service as resumable or settled yet.
+## Shipped behavior
+
+The released library provides upload grants, references, declared-byte
+accounting, and streaming verification against the application's original
+root, length, and metadata. The optional Caffeine certificate adapter supports
+uploader-bound local registration in an embedding host. The standalone host
+exposes Blob's local Wire methods. API and persistence remain experimental.
+[Library integration](../../crates/ic-blob-storage/README.md)
+· [Local walkthrough](../../README.md#get-started-locally)
+
+## Open provider decisions
+
+Supported enrollment, namespace scope, enforced limits, proof recovery and
+lifetime, and deletion and charge closure remain open. There is no positive
+live gateway upload and readback witness for this rewrite. The November 15
+observations below record a payer deposit and credit, a temporary link that
+allocated 1B cycles, an owner-call refusal, and a missing-object HTTP 404.
+The [provider feasibility gate](ic-blob-storage-design.md#d0-first-gate-supported-independent-caffeine-access)
+and [contract questions](#contract-answers-still-required) define the remaining work.
 
 ## Evidence and its limits
 

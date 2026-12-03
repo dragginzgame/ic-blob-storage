@@ -19,9 +19,9 @@
       {"name":"Capacity","id":4,"value":{"k":"unit"}},
       {"name":"Cancelled","id":5,"value":{"k":"unit"}},
       {"name":"NotLive","id":6,"value":{"k":"unit"}},
-      {"name":"Blob","id":7,"value":{"k":"ref","name":"Wire_ErrorSchema_fa9b59a87d2f18ce"}},
+      {"name":"Blob","id":7,"value":{"k":"ref","name":"Wire_Schema_c27690a3a882acf0"}},
       {"name":"Uncertain","id":8,"value":{"k":"unit"}}]},
-    "Wire_ErrorSchema_fa9b59a87d2f18ce":{"k":"enum","variants":[
+    "Wire_Schema_c27690a3a882acf0":{"k":"enum","variants":[
       {"name":"Maintenance","id":0,"value":{"k":"unit"}},
       {"name":"MaintenanceAttempt","id":1,"value":{"k":"unit"}},
       {"name":"Denied","id":2,"value":{"k":"unit"}},
@@ -38,9 +38,9 @@
       {"name":"NotExpired","id":13,"value":{"k":"unit"}},
       {"name":"ClockReversed","id":14,"value":{"k":"unit"}},
       {"name":"Capacity","id":15,"value":{"k":"unit"}},
-      {"name":"Manifest","id":16,"value":{"k":"ref","name":"Wire_VerificationErrorSchema_b66496b0ec0bc11e"}},
-      {"name":"Reference","id":17,"value":{"k":"ref","name":"Wire_ReferenceErrorSchema_5a1bf2871a00685b"}}]},
-    "Wire_ReferenceErrorSchema_5a1bf2871a00685b":{"k":"enum","variants":[
+      {"name":"Manifest","id":16,"value":{"k":"ref","name":"Wire_VerificationErrorSchema_168fbc84deb551df"}},
+      {"name":"Reference","id":17,"value":{"k":"ref","name":"Wire_ReferenceErrorSchema_118c5299a9c2a3a0"}}]},
+    "Wire_ReferenceErrorSchema_118c5299a9c2a3a0":{"k":"enum","variants":[
       {"name":"Closing","id":0,"value":{"k":"unit"}},
       {"name":"CapacityExhausted","id":1,"value":{"k":"unit"}},
       {"name":"UnknownReference","id":2,"value":{"k":"unit"}}]},
@@ -50,7 +50,7 @@
       {"name":"uploader","value":{"k":"ref","name":"Wire_Principal_f14095eb1cc0831f"}},
       {"name":"phase","value":{"k":"ref","name":"Wire_PhaseSchema_128423a725a6cc90"}}],"fixed":true},
     "Wire_DraftInputSchema_7c0a85a6e3a268da":{"k":"record","fields":[
-      {"name":"id","value":{"k":"ref","name":"Wire_Shape_50664f42da928cc5"}},
+      {"name":"id","value":{"k":"ref","name":"Wire_Schema_f7fd82b1acb37765"}},
       {"name":"asset","value":{"k":"ref","name":"Wire_String_76e26e9121e02e46"}},
       {"name":"root","value":{"k":"ref","name":"Wire__u8__32__a6c3ffa4fc6f7348"}},
       {"name":"bytes","value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}},
@@ -64,12 +64,12 @@
       {"name":"Cleaned","id":3,"value":{"k":"unit"}}]},
     "Wire_Principal_f14095eb1cc0831f":{"k":"ref","name":"Wire_Bytes_ceafa818703233a0"},
     "Wire_Bytes_ceafa818703233a0":{"k":"bytes","max":29},
-    "Wire_Shape_50664f42da928cc5":{"k":"u","bits":128,"min":1},
+    "Wire_Schema_f7fd82b1acb37765":{"k":"u","bits":128,"min":1},
     "Wire_String_76e26e9121e02e46":{"k":"text"},
     "Wire_Vec_5e0c6805bf276bb7":{"k":"list","item":{"k":"ref","name":"Wire__u8__32__a6c3ffa4fc6f7348"}},
     "Wire_Vec_66bff6c69d9e05c3":{"k":"list","item":{"k":"ref","name":"Wire_String__563ed292b75d1ad4"}},
     "Wire_String__563ed292b75d1ad4":{"k":"tuple","items":[{"k":"ref","name":"Wire_String_76e26e9121e02e46"},{"k":"ref","name":"Wire_String_76e26e9121e02e46"}]},
-    "Wire_VerificationErrorSchema_b66496b0ec0bc11e":{"k":"enum","variants":[
+    "Wire_VerificationErrorSchema_168fbc84deb551df":{"k":"enum","variants":[
       {"name":"EmptyContent","id":0,"value":{"k":"unit"}},
       {"name":"ContentLimit","id":1,"value":{"k":"unit"}},
       {"name":"ChunkLimit","id":2,"value":{"k":"unit"}},

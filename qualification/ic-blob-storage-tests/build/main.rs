@@ -2,6 +2,8 @@
 
 #[cfg(feature = "api-manifest")]
 mod contracts;
+#[cfg(feature = "api-manifest")]
+mod schema;
 
 fn main() {
     println!("cargo:rerun-if-changed=build");

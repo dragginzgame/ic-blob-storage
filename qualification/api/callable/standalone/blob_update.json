@@ -6,23 +6,12 @@
   "request":{"root":"Request","payload_limits":{"bytes":65525,"nodes":65536,"depth":32}},
   "response":{"root":"Reply","payload_limits":{"bytes":65525,"nodes":65536,"depth":32}},
   "schemas":{
-    "Reply":{"k":"ref","name":"Wire_Message_ea008771111f7cfc"},
-    "Request":{"k":"ref","name":"Wire_Message_a06c14f8acd70c3f"},
-    "Wire_Message_a06c14f8acd70c3f":{"k":"extension-tuple","items":[{"k":"ref","name":"Wire_CommandSchema_28c20603d7541e38"}],"extensions":[],"projected":true},
-    "Wire_CommandSchema_28c20603d7541e38":{"k":"enum","variants":[
-      {"name":"Authorize","id":0,"value":{"k":"record","fields":[
-      {"name":"request","value":{"k":"ref","name":"Wire_UploadRequestSchema_4f461cc72854b5e2"}},
-      {"name":"chunks","value":{"k":"ref","name":"Wire_Vec_5e0c6805bf276bb7"}},
-      {"name":"headers","value":{"k":"ref","name":"Wire_Vec_66bff6c69d9e05c3"}}],"fixed":true}},
-      {"name":"Register","id":1,"value":{"k":"ref","name":"Wire__u8__32__a6c3ffa4fc6f7348"}},
-      {"name":"Retain","id":2,"value":{"k":"tuple","items":[{"k":"ref","name":"Wire__u8__32__a6c3ffa4fc6f7348"},{"k":"ref","name":"Wire_Shape_50664f42da928cc5"}],"fixed":true}},
-      {"name":"Release","id":3,"value":{"k":"ref","name":"Wire_Shape_50664f42da928cc5"}},
-      {"name":"Expire","id":4,"value":{"k":"ref","name":"Wire_Shape_50664f42da928cc5"}},
-      {"name":"Drain","id":5,"value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}},
-      {"name":"Activate","id":6,"value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}}]},
-    "Wire_Message_ea008771111f7cfc":{"k":"extension-tuple","items":[{"k":"ref","name":"Wire_Result_b14d5da54681e943"}],"extensions":[],"projected":true},
-    "Wire_Result_b14d5da54681e943":{"k":"result","ok":{"k":"ref","name":"Wire_OutcomeSchema_f62de3640dd0fffd"},"err":{"k":"ref","name":"Wire_ErrorSchema_fa9b59a87d2f18ce"}},
-    "Wire_ErrorSchema_fa9b59a87d2f18ce":{"k":"enum","variants":[
+    "Reply":{"k":"ref","name":"Wire_Message_7e29bbe6a5ee302e"},
+    "Request":{"k":"ref","name":"Wire_Message_6d720aedbdba3d40"},
+    "Wire_Message_6d720aedbdba3d40":{"k":"extension-tuple","items":[{"k":"ref","name":"Wire_Schema_c887125b4ce69761"}],"extensions":[],"projected":true},
+    "Wire_Message_7e29bbe6a5ee302e":{"k":"extension-tuple","items":[{"k":"ref","name":"Wire_Schema_222a548ebd263f4f"}],"extensions":[],"projected":true},
+    "Wire_Schema_222a548ebd263f4f":{"k":"result","ok":{"k":"ref","name":"Wire_OutcomeSchema_e037216d900cf580"},"err":{"k":"ref","name":"Wire_ErrorSchema_e977d8dd9b9dadd5"}},
+    "Wire_ErrorSchema_e977d8dd9b9dadd5":{"k":"enum","variants":[
       {"name":"Maintenance","id":0,"value":{"k":"unit"}},
       {"name":"MaintenanceAttempt","id":1,"value":{"k":"unit"}},
       {"name":"Denied","id":2,"value":{"k":"unit"}},
@@ -39,33 +28,44 @@
       {"name":"NotExpired","id":13,"value":{"k":"unit"}},
       {"name":"ClockReversed","id":14,"value":{"k":"unit"}},
       {"name":"Capacity","id":15,"value":{"k":"unit"}},
-      {"name":"Manifest","id":16,"value":{"k":"ref","name":"Wire_VerificationErrorSchema_b66496b0ec0bc11e"}},
-      {"name":"Reference","id":17,"value":{"k":"ref","name":"Wire_ReferenceErrorSchema_5a1bf2871a00685b"}}]},
-    "Wire_OutcomeSchema_f62de3640dd0fffd":{"k":"enum","variants":[
+      {"name":"Manifest","id":16,"value":{"k":"ref","name":"Wire_VerificationErrorSchema_168fbc84deb551df"}},
+      {"name":"Reference","id":17,"value":{"k":"ref","name":"Wire_ReferenceErrorSchema_118c5299a9c2a3a0"}}]},
+    "Wire_OutcomeSchema_e037216d900cf580":{"k":"enum","variants":[
       {"name":"Done","id":0,"value":{"k":"unit"}},
-      {"name":"Upload","id":1,"value":{"k":"ref","name":"Wire_UploadViewSchema_1d9cf74bb16c00d2"}},
-      {"name":"Maintenance","id":2,"value":{"k":"ref","name":"Wire_MaintenanceSchema_ea68b2ecb6094f7a"}}]},
-    "Wire_MaintenanceSchema_ea68b2ecb6094f7a":{"k":"record","fields":[
+      {"name":"Upload","id":1,"value":{"k":"ref","name":"Wire_UploadViewSchema_c7d2cee7e23930db"}},
+      {"name":"Maintenance","id":2,"value":{"k":"ref","name":"Wire_MaintenanceSchema_34d6107f0fb36e8f"}}]},
+    "Wire_MaintenanceSchema_34d6107f0fb36e8f":{"k":"record","fields":[
       {"name":"attempt","value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}},
       {"name":"active","value":{"k":"ref","name":"Wire_bool_cd2fd49bc6b014bd"}}],"fixed":true},
-    "Wire_ReferenceErrorSchema_5a1bf2871a00685b":{"k":"enum","variants":[
+    "Wire_ReferenceErrorSchema_118c5299a9c2a3a0":{"k":"enum","variants":[
       {"name":"Closing","id":0,"value":{"k":"unit"}},
       {"name":"CapacityExhausted","id":1,"value":{"k":"unit"}},
       {"name":"UnknownReference","id":2,"value":{"k":"unit"}}]},
-    "Wire_Shape_50664f42da928cc5":{"k":"u","bits":128,"min":1},
-    "Wire_UploadRequestSchema_4f461cc72854b5e2":{"k":"record","fields":[
-      {"name":"id","value":{"k":"ref","name":"Wire_Shape_50664f42da928cc5"}},
+    "Wire_Schema_c887125b4ce69761":{"k":"enum","variants":[
+      {"name":"Authorize","id":0,"value":{"k":"record","fields":[
+      {"name":"request","value":{"k":"ref","name":"Wire_UploadRequestSchema_57aafe9e37f41f05"}},
+      {"name":"chunks","value":{"k":"ref","name":"Wire_Vec_5e0c6805bf276bb7"}},
+      {"name":"headers","value":{"k":"ref","name":"Wire_Vec_66bff6c69d9e05c3"}}],"fixed":true}},
+      {"name":"Register","id":1,"value":{"k":"ref","name":"Wire__u8__32__a6c3ffa4fc6f7348"}},
+      {"name":"Retain","id":2,"value":{"k":"tuple","items":[{"k":"ref","name":"Wire__u8__32__a6c3ffa4fc6f7348"},{"k":"ref","name":"Wire_Shape_122b8626a74207b6"}],"fixed":true}},
+      {"name":"Release","id":3,"value":{"k":"ref","name":"Wire_Shape_122b8626a74207b6"}},
+      {"name":"Expire","id":4,"value":{"k":"ref","name":"Wire_Shape_122b8626a74207b6"}},
+      {"name":"Drain","id":5,"value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}},
+      {"name":"Activate","id":6,"value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}}]},
+    "Wire_Shape_122b8626a74207b6":{"k":"u","bits":128,"min":1},
+    "Wire_UploadRequestSchema_57aafe9e37f41f05":{"k":"record","fields":[
+      {"name":"id","value":{"k":"ref","name":"Wire_Shape_122b8626a74207b6"}},
       {"name":"uploader","value":{"k":"ref","name":"Wire_Principal_f14095eb1cc0831f"}},
       {"name":"root","value":{"k":"ref","name":"Wire__u8__32__a6c3ffa4fc6f7348"}},
       {"name":"bytes","value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}},
-      {"name":"first_reference","value":{"k":"ref","name":"Wire_Shape_50664f42da928cc5"}},
+      {"name":"first_reference","value":{"k":"ref","name":"Wire_Shape_122b8626a74207b6"}},
       {"name":"expires_at","value":{"k":"ref","name":"Wire_u64_4d35d3193e8d66f2"}}],"fixed":true},
     "Wire_Principal_f14095eb1cc0831f":{"k":"ref","name":"Wire_Bytes_ceafa818703233a0"},
     "Wire_Bytes_ceafa818703233a0":{"k":"bytes","max":29},
-    "Wire_UploadViewSchema_1d9cf74bb16c00d2":{"k":"record","fields":[
-      {"name":"request","value":{"k":"ref","name":"Wire_UploadRequestSchema_4f461cc72854b5e2"}},
-      {"name":"state","value":{"k":"ref","name":"Wire_UploadStateSchema_eda726d2e3ee52e6"}}],"fixed":true},
-    "Wire_UploadStateSchema_eda726d2e3ee52e6":{"k":"enum","variants":[
+    "Wire_UploadViewSchema_c7d2cee7e23930db":{"k":"record","fields":[
+      {"name":"request","value":{"k":"ref","name":"Wire_UploadRequestSchema_57aafe9e37f41f05"}},
+      {"name":"state","value":{"k":"ref","name":"Wire_UploadStateSchema_5c2ef15418045bd9"}}],"fixed":true},
+    "Wire_UploadStateSchema_5c2ef15418045bd9":{"k":"enum","variants":[
       {"name":"Reserved","id":0,"value":{"k":"unit"}},
       {"name":"Registered","id":1,"value":{"k":"unit"}},
       {"name":"Attached","id":2,"value":{"k":"unit"}},
@@ -75,7 +75,7 @@
     "Wire_Vec_66bff6c69d9e05c3":{"k":"list","item":{"k":"ref","name":"Wire_String__563ed292b75d1ad4"}},
     "Wire_String__563ed292b75d1ad4":{"k":"tuple","items":[{"k":"ref","name":"Wire_String_76e26e9121e02e46"},{"k":"ref","name":"Wire_String_76e26e9121e02e46"}]},
     "Wire_String_76e26e9121e02e46":{"k":"text"},
-    "Wire_VerificationErrorSchema_b66496b0ec0bc11e":{"k":"enum","variants":[
+    "Wire_VerificationErrorSchema_168fbc84deb551df":{"k":"enum","variants":[
       {"name":"EmptyContent","id":0,"value":{"k":"unit"}},
       {"name":"ContentLimit","id":1,"value":{"k":"unit"}},
       {"name":"ChunkLimit","id":2,"value":{"k":"unit"}},

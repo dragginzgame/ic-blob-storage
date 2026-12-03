@@ -1,15 +1,37 @@
 # Product releases
 
 The maintainer authorized crates.io publication on 2026-11-16, beginning with
-`0.101.0`. The library, standalone canister, reference application and CLI share
-one version; the separate qualification workspace stays unpublished. This does
-not freeze API/persistence, migrate legacy installations or qualify Caffeine.
+`0.101.0`. The library, Wire crate, standalone canister, reference application
+and CLI share one version. The separate qualification workspace stays unpublished.
+API, persistence, migration and Caffeine qualification have their own contracts.
+
+## Maintainer requests and version selection
+
+A maintainer request to **push** authorizes a GitHub version checkpoint for this
+repository. Finalize the changelog, update the product workspace version and both
+lockfiles, and push the release commit and annotated version tag to `origin/main`.
+Keep the independent qualification package versions. Handoff and review commits
+for that delivery belong to the same checkpoint and keep its version.
+
+Select the next patch for a compatible batch. A breaking change to a public
+contract before 1.0 selects the next minor and resets the patch to zero. That
+includes incompatible public API, CLI, Wire, or persisted-layout changes.
+Use an exact version when the maintainer specifies one, subject to the
+compatibility rule and normal release admission.
+
+A **push** request ends at GitHub. A **release**, **ship**, or **deploy** request
+includes GitHub delivery and crates.io publication of the five product crates
+under the maintainer's standing release policy, subject to any explicit scope
+limit. A separate explicit publication request can authorize publishing an
+existing checkpoint. Publication uses the archive and registry steps below.
+
+## Run the release
 
 Commit the intended development batch, including its numbered pending changelog.
 From a clean checkout on `main`, use `make release-patch`, `make release-minor` or
-`make release-major`. A breaking pre-1.0 command/API change selects minor. Toko's
-shared runner owns source admission, intent, metadata staging, commit, annotated
-tag and atomic push to `origin/main`. No sibling release is implied. Recover an
+`make release-major`. Toko's shared runner owns source admission, intent,
+metadata staging, commit, annotated tag and atomic push to `origin/main`.
+No sibling release is implied. Recover an
 interrupted saved attempt with `make release-resume VERSION=X.Y.Z`, after inspecting
 its reported evidence; never restart uncertain Git or registry effects blindly.
 
