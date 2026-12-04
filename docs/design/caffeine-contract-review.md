@@ -132,7 +132,7 @@ maintainer; successful substitutes cannot resolve it.
 
 The local manifest and read checks now make the remaining boundary concrete.
 This matrix describes the reviewed SDK protocol, not a new wire schema. The
-future host must authorize one immutable declaration before returning the
+issuing host must authorize one immutable declaration before returning the
 certified method/root reply. That reply alone does not explicitly bind every
 field in the transfer request.
 
@@ -162,14 +162,14 @@ successful D2 sample cannot supply missing general guarantees about old proofs,
 namespace isolation or future charges. A protocol change found during D2 returns
 to design review before the affected API/persistence model is accepted.
 
-The next useful evidence is fresh enrollment under the published Rust recipe and
-independent qualification of the matrix above. No provider response is required
-to conduct that work. The October [legacy discovery][gc-discovery] and
-[contract follow-up][gc-contract-followup] already looked for gateway semantics;
-they found helper/runtime behavior, not a server contract. The November deletion
-follow-up still did not establish closure. These are reasons to keep D0 open,
-not evidence that no such arrangement can exist. Fresh public interface queries
-are permitted; never resume legacy objects through the rewrite.
+The November rewrite experiment funded its payer, created its owner, consumed
+the enrollment probe and removed the temporary relationship. Preserve those
+records. The active staging investigation follows the certificate’s project
+owner through [Cashier diagnosis](../operations/storage-inspection.md#gateway-403-for-a-missing-project-account).
+The [current handoff](../status/current.md) owns the next action.
+
+The [legacy discovery][gc-discovery] and [contract follow-up][gc-contract-followup]
+identified helper behavior. Gateway enforcement and charge closure remain open.
 
 The public [troubleshooting guide][troubleshooting], read on 2026-11-14, describes
 background removal after references disappear and client chunk retries. It does
@@ -192,7 +192,7 @@ test inputs, not selected production size limits.
 | Final release and escaped authority | Release while proof delivery or a chunk is delayed; then exercise the permitted expiry/revocation boundary. New local issuance stays refused; any late accepted effect stays recorded. No deletion acknowledgment alone releases exposure |
 | Exact closure | Correlate authenticated messages to the exact object and show the selected authority cutoff, origin deletion and separate charge cutoff. Empty/aggregate callbacks, balance changes, HTTP 200/404 or elapsed time cannot substitute for that evidence |
 
-Each eventual live plan must name its fresh account/scopes, exact objects and
+Each live plan must identify the authorized account and scope, exact objects and
 request limits, funding/charge terms, permitted replay, observation deadline and
 custodian for unresolved obligations. A deadline stops observation; it does not
 settle an object. There is no live transfer runner or installed live Blob service.
@@ -222,154 +222,31 @@ while this evidence is outstanding.
 
 ## Recovery and SDK disposition
 
-Rechecked the [npm latest metadata](https://registry.npmjs.org/@caffeineai%2fobject-storage/latest)
-on 2026-11-15: the published package remains **1.1.2**. Its
-[registry archive](https://registry.npmjs.org/@caffeineai/object-storage/-/object-storage-1.1.2.tgz)
-matched the registry's SHA-512 integrity before inspection; no package scripts
-were installed or executed. The published declarations and `StorageClient.js`
-confirm the capability limits below, independently of the legacy patch.
+The reviewed [SDK 1.1.2 archive](https://registry.npmjs.org/@caffeineai/object-storage/-/object-storage-1.1.2.tgz)
+exposes `putFile` and `getDirectURL`. Its upload path obtains new authority,
+retries PUTs and uses concurrent workers. Its public API cannot accept a
+recovered certificate or disable retries per client. Completion returns the
+root without a provider-signed receipt. [SDK declarations][sdk-api]
 
-The reviewed [public declarations][sdk-api] expose `putFile` and `getDirectURL`.
-They do not expose prepare-before-admission, existing-certificate resume, or
-per-client transport/retry controls. The source automatically retries tree and
-chunk writes and uses up to ten upload workers. `putFile` returns a root after
-workers finish; it does not require a provider-signed completion receipt, and its
-worker ignores the chunk result's `isComplete` value. A returned root or 100%
-progress must not become Blob's availability flag.
+Blob’s [browser client](../../clients/browser/README.md) prepares one immutable
+declaration, accepts the authenticated original proof, claims the transfer
+durably and sends serial PUTs. The [reference application](reference-application.md#transfer-and-verified-read-composition)
+keeps the draft unpublished after ambiguous transfer and supports a separate
+verified read before publication.
 
-The [legacy patch description][patch] documents preparation of a retained file
-handle and per-client transport, retry and concurrency controls. Those supplied
-real missing capabilities, not incidental convenience. Its one-use prepared
-handle is ephemeral and is not, by itself, a resumable-upload solution. Do not
-import this patch or copy the SDK's implementation. The maintainer has now
-authorized an independently owned minimal client instead of waiting for an
-external package to expose these controls.
+The CLI retains the original signed ingress before dispatch. Preparing,
+dispatching and recovering a certificate have distinct commands. A dispatch
+marker prevents a second invocation. The underlying transport may resend the
+same signed packet. Recovering the original authenticated reply after release
+can recover proof but cannot reopen the object or establish provider acceptance.
+Preserve earlier claims with the CLI that prepared them.
+[Certificate custody procedure](../operations/storage-inspection.md#prepare-and-dispatch-an-original-certificate-request)
 
-**Selected disposition:** do not adopt 1.1.2's `putFile` as the rewrite's transfer
-path yet. It cannot accept the CLI's recovered certificate through its public API,
-and a new `putFile` call acquires new authority before repeating transfer. Its
-three automatic PUT retries and ten workers cannot be disabled per client through
-that API. DFINITY's pinned example uses the same pattern and supplies no supported
-alternative. On 2026-11-15 the maintainer replaced the external-SDK-only constraint
-with a minimal Blob-owned transfer client: immutable preparation, existing proof,
-serial PUTs and no automatic retries. This supersedes the earlier prohibition on
-an owned transfer implementation, not the exclusion of legacy patches, private
-method overrides or global fetch interception. SDK capability is no longer the
-implementation dependency; live provider qualification remains open.
+The [legacy certificate client][certificate-client] established original-request
+custody. The [legacy SDK patch][patch] supplied transfer controls. The rewrite
+retains those requirements in its own client and custody adapters.
 
-The first [browser client](../../clients/browser/README.md) now prepares bounded
-immutable files and the candidate tree, then sends one tree PUT and serial chunks.
-Its byte-transfer entry point has no IC/Storage/npm runtime dependency. Its required
-caller-owned durable claim precedes all PUTs; one-use handles alone are not cross-restart replay
-protection. Certificate authentication can use the optional Platform-backed
-browser adapter above or the caller's existing IC client. HTTP acknowledgments
-are not availability or settlement. The optional bounded claim database introduces
-no general resume engine, transfer scheduler or replacement service ledger.
-
-Twenty-two Node Web API tests cover original Rust/SDK root vectors, input/proof
-mutation, bounded admission/replies, durable-claim ordering, concurrent-use refusal,
-serial chunks, cancellation/deadline and no retry after errors. Two tests use real
-Fetch against owned loopback HTTP, including redirect refusal; the others control the transport boundary.
-`verifyRead` requires HTTP 200, original metadata, exact length/EOF and the original
-root before returning immutable bytes. Tests include multi-chunk corruption,
-truncation, arbitrary stream boundaries and interrupted reads.
-`readVerified` adds a single explicit GET, original-declaration snapshot and one
-fetch/verification deadline, without credentials, redirect or automatic retry.
-`target/01009-reconciliation-browser.log` records the local pass. This is not a deployed
-browser or Caffeine acceptance witness. The user's instruction to work around the
-Storage rewrite is met by this storage-independent client work; existing funded
-probe state is preserved, with no raw-memory or combined-record workaround.
-
-The installed local composition now joins the real issuer and original proof
-recovery to `blob claim-transfer`, Node Fetch and an owned loopback HTTP peer.
-The CLI re-authenticates the exact proof digest and original certified request
-before publishing a permanent transfer claim within existing root custody.
-An altered signature causes no PUT. A new process with a new prepared handle and
-gateway cannot replay the claimed root. The successful read matches its original
-declaration, and final release still leaves three declared bytes unresolved.
-`target/01009-transfer-installed-recheck.log` records that witness. This peer only
-acknowledges and serves fixture bytes; it is not a Caffeine implementation or proof
-of Caffeine acceptance. Application permission remains separate from proof validity.
-
-The [reference-app composition](reference-application.md#transfer-and-verified-read-composition--development-01009)
-extends this to a six-chunk file and the real catalog. HTTP acknowledgment and a
-corrupt read do not trigger publication; cancellation during transfer or readback
-survives late completion. No application endpoint or state format changes.
-The composition also cuts the final upload response after all chunks arrive,
-interrupts readback and kills the client during a pending chunk reply. Fresh
-processes refuse replay without modifying original proof/intent bytes; drafts stay
-unpublished and explicit cleanup retains full exposure. Three further scenarios
-inspect the original draft and reconcile through a fresh read-only process: verify
-the already-received bytes and request publication, reject corrupt content, or
-refuse late publication after cancellation. They send no new PUT or issuance and
-retain the original claim; publication itself remains an application mutation.
-The ten scenarios use independent installations. Both affected installed cases
-pass in `target/01009-reconciliation-installed.log`; other issuer checks remain in
-`target/01009-publication-installed.log`. These are owned HTTP peers, not a provider
-retention, power-loss or automatic recovery witness.
-
-The pinned legacy [certificate client][certificate-client] and browser README
-retain the same original-proof, no-reset and verify-before-use lessons. Its browser
-database, worker bridge, per-request journal and patched SDK are not required for
-this single-attempt native custody consumer. We reuse the existing Host FS owner
-and shared hash routine instead; no legacy implementation or recovery record is
-imported. The browser adapter above now qualifies local proof/custody/transport;
-a deployed application still needs its continuity and permission arrangement.
-
-The [legacy certificate client][certificate-client] retains the signed ingress
-envelope/request ID before dispatch and can query the original IC request status.
-It verifies the certificate, original request and expected reply before recording
-the outcome. That is a useful recovery approach to evaluate through Platform.
-It does not prove that a later certificate is accepted by Caffeine or that a
-transfer may be restarted. Fresh issuance is a distinct authority exposure.
-Registration inspection alone never recovers usable proof.
-
-### Original request custody — development 0.100.9
-
-`blob prepare-certificate` now signs offline and retains the exact original packet
-with a bounded Wire intent. One permanent claim is keyed by trusted network-key
-hash, issuer and root under a shared trusted custody directory; uploader and URL
-are immutable bindings. Partial claims refuse replacement. `dispatch-certificate`
-checks those bindings, packet digest, ingress expiry and tooling before publishing
-a create-new dispatch marker. Marker publication precedes the Agent call and bars
-subsequent/concurrent invocations regardless of outcome. Recovery continues to
-inspect the original ID and cannot reopen the local object.
-
-This is one application dispatch, not exactly one HTTP attempt: selected Platform's
-Agent 0.49.3 may retry HTTP 429/503 six times with identical signed bytes despite
-TCP retries being disabled. No fresh ingress signature is generated during
-dispatch or recovery. IC duplicate-request identity is not evidence for provider
-PUT idempotency. Copying/restoring custody or selecting another root directory
-is unsupported; this is a trusted operator procedure, not rollback protection.
-See the [command contract](../operations/storage-inspection.md#prepare-and-dispatch-an-original-certificate-request).
-
-The local installed witness now prepares with the actual CLI, retains its packet,
-refuses tampering and a partial dispatch marker, then races two CLI processes:
-one claims dispatch and one refuses. It recovers the same result after final
-release, acknowledgment and ingress expiry. Native coverage also checks that
-incomplete preparation cannot be replaced. The intent traversal budget was
-corrected after qualification exposed an undersized Wire node allowance; fixture
-custody paths now use admitted physical directories. No live request was made.
-
-A second installed case prepares a real signed request, then cancels its grant
-before dispatch. The original IC result is an authenticated rejection; stable
-state stays unchanged and recovery publishes no proof. It separately stops the
-owned PocketIC HTTP gateway after preparation, observes CLI dispatch failure,
-restores that gateway and authenticates an unknown original result. Both cases
-retain the exact packet and permanent dispatch marker; neither another dispatch
-nor preparation can bypass them. Unused reservations remain releasable by the
-application. This tests a gateway outage before execution, not loss of a reply
-after acceptance. The existing successful-recovery case covers discarded completed
-results. Both affected cases pass in `target/01009-certificate-refusal-installed.log`;
-no product behavior, dependency or live-provider state changed.
-
-Closing/revocation can stop the cooperating client from requesting or forwarding
-new authority. They cannot retract a certificate already held by that client,
-nor prevent it from recovering an available original IC result. Provider lifetime
-semantics must carry that part of the guarantee. Recording a delayed authentic
-result preserves exposure without reopening the object.
-
-### Authority lifetime: separate clocks — development 0.100.9
+### Authority lifetime
 
 A focused re-read of the pinned [Caffeine SDK][sdk] and
 [DFINITY client](https://github.com/dfinity/immutable-object-storage-example/blob/ef29e8a6e8063c6fe654cac53a3497cab585fefa/frontend/src/storage-client.ts)
@@ -394,7 +271,7 @@ IC transport rules, not Caffeine upload limits.
 | IC response-history retention | Whether the original reply remains recoverable | Invalidation of certificate bytes already held elsewhere |
 | Provider authority/unfinished-tree lifetime | Must bound tree acceptance, delayed chunks and possible recreation | Still unqualified by the reviewed client sources and local tests |
 
-The installed regression now signs its original request with a 120-second ingress
+The installed regression signs its original request with a 120-second ingress
 window, completes it once, releases the final reference and records acknowledgment.
 It preserves an authenticated pre-expiry certificate, advances the simulator past
 the original expiry, executes certification rounds and runs a fresh recovery CLI.
@@ -404,11 +281,6 @@ reply. Original packet bytes and Blob accounting remain unchanged: zero live byt
 one unresolved declared byte. No new certificate-issuance request is submitted in
 this recovery step. The first clock-only fixture failed the time-window assertion;
 explicit rounds were required before asserting a newly certified state.
-
-The earlier 60-second witness passed in `target/01009-certificate-lifetime.log`;
-the current custody witness uses the CLI's 120-second ingress. Platform's historical
-verifier remains qualification-only. Neither interval is a provider TTL or mainnet
-retention promise.
 
 **Selected rule:** never settle exposure because a grant/ingress deadline passed,
 a certificate looks recent/old, or original history became unavailable. A fresh
@@ -448,7 +320,7 @@ real protocol rather than copying Motoko's weak-reference absence semantics.
 | [Manifest model][manifest] and [manifest regressions][manifest-tests] | Adapt the bounded root/metadata consistency check into local preflight below. Keep actual-byte verification in the streaming owner. Its own test accepts a consistent tree with a false declared length, then rejects actual bytes: admission consistency is not byte-length authentication |
 | Certificate transport | Retain original-request recovery and authenticated-result matching requirements. Reuse Platform capabilities and only the client state required by the selected protocol; do not import the whole browser/native journal system |
 | Callback profile | Retain authentication, conservative unknown handling and acknowledgment/deletion/settlement distinctions. Requalify keys and closure before exposing deletion permission |
-| SDK patch, funding and restoration machinery | Do not carry over. SDK capabilities need an external dependency solution; automatic funding is excluded; the rewrite selects a narrower management policy. Old installations keep their original recovery tools |
+| SDK patch, funding and restoration machinery | Do not carry over. The owned browser client supplies transfer controls. Funding stays with the project, and restore remains outside the supported maintenance path. Old installations keep their original recovery tools |
 
 The initial review carried over no code. The subsequent local integrity checks below
 selectively adapt first-party hashing and manifest checks; they adopt no legacy
@@ -456,12 +328,10 @@ service state or recovery records.
 
 ## Implemented local read verification
 
-In development version 0.100.1, [RootVerifier](../../crates/ic-blob-storage/src/caffeine/mod.rs)
-implements the reviewed SDK 1.1.2 tree computation for independently verifying a
-received stream. The npm registry was checked on 2026-11-14 and still identifies
-1.1.2 as latest; no new SDK preparation/resume capability was found in that API.
-This selects a local integrity algorithm, not an account/object identity, upload
-protocol guarantee or persistent representation. D0 remains open.
+[RootVerifier](../../crates/ic-blob-storage/src/caffeine/mod.rs) implements the
+reviewed SDK 1.1.2 tree computation for sequential comparison with a trusted
+declaration. The [owned browser client](../../clients/browser/README.md)
+handles preparation and HTTP transfer.
 
 Adapted first-party sources at the legacy revision above are the
 [streaming hasher][legacy-hasher], [metadata normalizer][legacy-metadata] and
@@ -483,18 +353,10 @@ record identifies the observed source hash and input recipe; its unusual Unicode
 metadata cases test hashing, not HTTP validity. No live-provider observation or
 fresh SDK execution is claimed by running these Rust tests.
 
-`sha2` 0.11.1 is the direct dependency for integrity checks, inherited from the root with
-default features disabled. The crates.io index identifies it as the latest stable
-non-yanked release at selection time. Existing approved SHA-256 owns the provider
-commitments; no cryptographic primitive is implemented here. This owner-local
-slice needs no installed-host `qualification/` package. Its public API remains
-experimental. Browser upload preparation and transfer still belong to the SDK.
-The later local control model separately uses Platform Types for caller identities.
-
 ## Implemented local manifest preflight
 
-The 0.100.1 checkpoint adds [check_manifest](../../crates/ic-blob-storage/src/caffeine/manifest.rs)
-for bounded checking of a proposed declaration before any future authorization.
+The service calls [check_manifest](../../crates/ic-blob-storage/src/caffeine/manifest.rs)
+to check a bounded declaration before authorization.
 It adapts the length/count/metadata/root checks from the first-party
 [manifest constructor][manifest] at the pinned legacy revision. The caller supplies
 root, declared length, ordered leaf hashes and original metadata. Limits reject
@@ -507,8 +369,7 @@ decision. Decoders must bound inputs before allocating them. Unlike the legacy
 manifest object, this slice needs no owned chunk vector, range API, per-leaf read
 verification, builder, checkpoint, serialization or extra dependency. Those had
 different consumers; the rewrite currently needs only preflight and sequential
-read integrity. The experimental Wire host now calls this preflight through the
-library service; the production provider/client boundary remains unimplemented.
+read integrity.
 
 Four additional owner-local tests adapt [legacy failure cases][manifest-tests]
 and check frozen SDK leaf/root observations. They cover full/partial and uneven
@@ -519,44 +380,19 @@ of those lengths. Checking actual bytes rejects the false declaration. Success
 therefore cannot justify a conservative exposure bound or issuance by itself;
 provider byte enforcement remains a D0 gate. No live provider claim follows.
 
-## Next implementation boundary and acceptance
+## Integration and acceptance
 
-The maintainer-approved [experimental local model](ic-blob-storage-design.md#experimental-local-service-model)
-rehearses the synchronous transition below with declared-byte accounting. Its
-[installed profile](ic-blob-storage-design.md#experimental-installed-profile-in-01002)
-now adds bounded persistence and a local host, without certificates or settlement.
-Root matching remains provisional, not the provider deletion key. After the
-contract selects identity and effect bounds, qualify the effect-capable transition:
-application authorization/reservation → bound-uploader issuance → one object
-owner plus known first reference and possible exposure → irreversible Closing.
-For the observed protocol, registration happens **inside issuance before reply**,
-not after acquiring a provider certificate. An additional use of the same object
-joins its reference owner; another upload ID cannot independently gain deletion
-rights or bypass uncertain authority. The root-only endpoint must have an explicit
-unambiguous grant-resolution rule before it is mounted.
+An embedding host can mount the [Caffeine certificate adapter](../../crates/ic-blob-storage/README.md#embedding-the-caffeine-upload-update).
+It must bind the captured caller to the original grant and commit registration,
+the first reference and declared exposure before returning the certificate.
+The standalone product exposes local Wire methods. Installed qualification uses
+a separate issuer and controlled gateway responses.
 
-Use the existing reference component in that production owner. Do not add a
-generic provider trait, fake certificate acquisition service or second state
-implementation to make a substitute test pass. Keep the present API experimental
-and defer provider identity/persistence types until the questions above close.
-
-| Qualification boundary | Smallest useful witness |
-| --- | --- |
-| Local registration | Wrong caller, expired/revoked grant and conflicting declaration leave state unchanged; registration/reference/accounting/exposure commit together; overlapping upload identities cannot delete another live use |
-| Installed standalone endpoint | Two signed callers exercise the actual method and verified IC reply; repeated issuance refuses; a lost reply is inspected by its original identity; real stable reopening preserves it |
-| Client/SDK recovery | Recover an original usable proof without new issuance, or return explicitly blocked; interrupt tree/chunk replies and demonstrate only provider-qualified replay; reject corrupt, truncated and wrong-length reads against the original declaration |
-| Provider contract | Fresh supported enrollment, immutable/exclusive scope, malicious declaration rejection, final release racing old authority/delayed chunks, and attributable deletion/charge evidence |
-
-`make test-signed` now covers signed application/uploader calls to the local host,
-authenticated responses, original-upload inspection after discarding a registration
-reply and refusal of repeated registration. It exercises the existing experimental
-transition only: it neither issues nor recovers provider authority. The installed
-standalone row therefore remains partial, alongside the existing upgrade witness.
-
-Local and installed tests may use controlled gateway responses, clearly labelled
-as substitutes; those cannot establish the last row. A live trial needs separate
-effect authorization and a concrete bounded plan after the supported arrangement
-is known. No live trial or provider message is initiated by this review.
+A supported provider journey still needs an identified account and namespace,
+usable proof recovery, enforced bounds, verified upload/readback and attributable
+deletion and charge evidence. The [qualification sequence](#qualification-sequence-and-stopping-points)
+describes the witnesses. The [current handoff](../status/current.md) records
+the live observations and custody limits.
 
 [trial]: https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/docs/evidence/caffeine-probes/deployed/2026-11-06-trial-v073-two-users-01/summary.json
 [funding]: https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/docs/evidence/caffeine-probes/deployed/2026-11-06-trial-v073-provider-01/summary.json

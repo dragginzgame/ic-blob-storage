@@ -11,8 +11,8 @@ permissions, pinned external action revisions and no deployment credentials.
   Private qualification versions remain independent; the exact tooling pin needs
   no exception. This is declaration admission, not transitive dependency or npm
   verification; locked preparation and runtime checks remain separate.
-  `make build-host build-reference-app` also checks and builds the production
-  Wasm boundaries. Setup prepares the compiler from `rust-toolchain.toml`, pinned
+  `make check-callable-api` builds both production Wasms and checks their
+  exports and Wire schemas against the reviewed baseline. Setup prepares the compiler from `rust-toolchain.toml`, pinned
   common tools and both locked Cargo graphs. `check-browser` owns the browser's
   locked npm installation; setup does not repeat it.
 - macOS runs the existing reference, Caffeine integrity, local service, CLI and
@@ -58,7 +58,7 @@ and delegates uploading to the shared
 It passes `prepared-archive` and `collection-log`; this shared branch never scans
 tool stores or repackages the archive. A failed archive remains private and is
 not published as complete evidence; its collection log can still be uploaded.
-The shared uploader owns the **14-day** retention period (previously seven days).
+The shared uploader owns the **14-day** retention period.
 The Blob wrapper links any available artifact and reports incomplete collection
 or upload separately. Neither can turn the original command failure into success.
 Failures before shell capture (for example checkout or setup-node) remain in the
@@ -76,7 +76,3 @@ generic Toko cache/upload regressions stay upstream. Both local commands require
 the checkout root; the wiring fixture uses the prepared host `yq` and `jq`.
 Local execution does not qualify hosted cache or artifact upload/retrieval, or
 native macOS execution; those require the corresponding hosted run.
-
-The initial workflow resolves [BlobStorage #2 — Complete hosted CI wiring](https://github.com/dragginzgame/ic-blob-storage/issues/2).
-[Release 0.100.11's first hosted run](https://github.com/dragginzgame/ic-blob-storage/actions/runs/43859650612)
-passed all three jobs on `f61c414`, including native macOS and production Wasm.

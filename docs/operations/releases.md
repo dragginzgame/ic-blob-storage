@@ -1,29 +1,21 @@
 # Product releases
 
-The maintainer authorized crates.io publication on 2026-11-16, beginning with
-`0.101.0`. The library, Wire crate, standalone canister, reference application
-and CLI share one version. The separate qualification workspace stays unpublished.
-API, persistence, migration and Caffeine qualification have their own contracts.
+The library, Wire crate, standalone canister, reference application and CLI
+share a product version. Qualification packages keep independent private versions.
 
 ## Maintainer requests and version selection
 
-A maintainer request to **push** authorizes a GitHub version checkpoint for this
-repository. Finalize the changelog, update the product workspace version and both
-lockfiles, and push the release commit and annotated version tag to `origin/main`.
-Keep the independent qualification package versions. Handoff and review commits
-for that delivery belong to the same checkpoint and keep its version.
+At the start of a batch, record its version in the numbered pending changelog.
+Select a patch for compatible changes. Before 1.0, an incompatible public API,
+CLI, Wire or persisted-layout change selects the next minor with patch zero.
+Honor an explicit version subject to compatibility and release admission.
 
-Select the next patch for a compatible batch. A breaking change to a public
-contract before 1.0 selects the next minor and resets the patch to zero. That
-includes incompatible public API, CLI, Wire, or persisted-layout changes.
-Use an exact version when the maintainer specifies one, subject to the
-compatibility rule and normal release admission.
-
-A **push** request ends at GitHub. A **release**, **ship**, or **deploy** request
-includes GitHub delivery and crates.io publication of the five product crates
-under the maintainer's standing release policy, subject to any explicit scope
-limit. A separate explicit publication request can authorize publishing an
-existing checkpoint. Publication uses the archive and registry steps below.
+A **push** delivers the prepared version to GitHub as a release commit on
+`main` and an annotated tag. **Deploy**, **ship** and **release** also publish
+the five product crates at that same version, subject to explicit scope limits.
+If Git delivery already succeeded, resume publication at the existing tag.
+Handoff and review commits for that delivery keep its version. The next batch
+opens the next version.
 
 ## Run the release
 
@@ -137,6 +129,3 @@ belong in package archives.
 
 After delivery, review the pushed diff for architecture and maintenance sediment.
 Keep delivery results in the current handoff; this procedure is not a second ledger.
-The metadata adapter reuses the established IC Entropy two-lock pattern. The
-historical Blob checkout was unavailable at this adoption; no legacy release
-runner, recovery records or provider state were copied.

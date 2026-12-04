@@ -16,9 +16,10 @@ Set `BLOB_PREVIOUS_REFERENCE_APP` to a retained predecessor Wasm to install that
 artifact first and exercise catalog reopening with the current build during upgrade.
 Set `BLOB_INCOMPATIBLE_REFERENCE_APP` to an incompatible predecessor such as
 0.117.0 (unprefixed Postcard v3) or 0.115.0 (Wire 0.33) to exercise upgrade refusal.
-For Wire 0.32, select its artifact with
+For the Wire 0.32 **refusal** test, select its positional artifact with
 `BLOB_PREVIOUS_REFERENCE_APP` and set `BLOB_PREVIOUS_REFERENCE_APP_POSITIONAL=1`.
-There is no public deployment command, browser UI or live provider upload in this slice.
+The CLI can dispatch one signed install to a checked fresh target. This procedure
+has installed qualification on PocketIC. Live provider upload remains open.
 `blob app prepare-installation` prepares the paired init arguments offline;
 the installed test consumes those exact files, rather than reconstructing them.
 `make test-callbacks` additionally needs Node 24+ and connects this application's
@@ -354,101 +355,26 @@ arbitrary migration, an adversarial controller or provider availability/recovery
 Legacy comparison and the broader acceptance boundaries remain in
 [application-boundary.md](application-boundary.md#evidence-and-acceptance).
 
-### Transfer and verified-read composition — development 0.100.9
+### Transfer and verified-read composition
 
-The [installed composition](../../qualification/ic-blob-storage-tests/tests/callbacks/issuance/publication.rs)
-now joins this unchanged application to the candidate issuer, original CLI proof
-recovery, permanent `claim-transfer` custody and the actual client. Each scenario
-uses a fresh installation with one 5 MiB + 17 byte, six-chunk declaration. The
-application authorizes it under the captured user's identity; bytes never pass
-through either canister. Rust and JS independently prepare the retained root vector.
+`make test-callbacks` connects the installed catalog and issuer to the CLI,
+Node client and a loopback peer. Upload acknowledgments leave the draft
+unpublished. Verified readback permits a separate owner publication call.
+Interrupted upload consumes its original transfer claim. A fresh process can
+inspect the draft and verify bytes already received by the peer. Corrupt bytes
+or cancellation during readback leave the catalog empty. Cleanup retains
+unresolved provider exposure. [Installed composition](../../qualification/ic-blob-storage-tests/tests/callbacks/issuance/publication.rs)
 
-The client waits for `verifyRead` to return the exact immutable bytes before asking
-the user-authenticated `app_publish` to publish the original draft ID. Tests show:
+### Chromium and the installed catalog
 
-- HTTP upload acknowledgments alone leave the catalog empty.
-- A verified complete read precedes successful catalog publication.
-- Corruption in the second chunk prevents the publication call.
-- Cancellation while the tree response is pending cleans the draft; aborting the
-  local client prevents any chunk PUT. Even a stale publish command refuses.
-- Cancellation while a read remainder is pending cleans the draft. A deliberately
-  delivered valid remainder still verifies, but its late publication request refuses.
-- Losing the final chunk's HTTP response after every byte arrived leaves the
-  draft unpublished; the client records uncertainty rather than reporting success.
-- A connection cut during readback returns no verified file or publication request.
-- Killing the client process while its first chunk reply is pending preserves the
-  original draft and transfer claim. A fresh process after this or either network
-  interruption refuses before another PUT; original intent/proof bytes stay unchanged.
-- After a lost final upload reply, an explicit read-only reconciliation inspects
-  the original draft and starts a fresh reader without signer, proof or custody
-  inputs. It GETs the already-received bytes and verifies the saved declaration.
-  Success permits the owner's separate publication call; corrupt content or
-  cancellation during that read leaves the catalog empty. No certificate reissue
-  or PUT follows; the original upload remains permanently claimed.
-- Final cleanup leaves the full declared provider exposure unresolved in every case.
+`make test-browser-application BROWSER=/absolute/path/to/chrome` exercises the
+same publication boundary with Chromium, IndexedDB custody and browser HTTP.
+Rust signs application calls. The fixture holds readback across same-format
+upgrades of the application and callback host. A valid late read can publish
+an active draft. A cancelled draft remains cancelled. Reloading refuses a
+second upload. These cases exercise one browser profile and a controlled peer.
+[Browser setup](../../clients/browser/README.md)
 
-Rust owns IC signing and Wire encoding; the Node driver coordinates barriers over
-its private child-process pipes. These are test controls, not application endpoints
-or a second catalog. The local HTTP peer only stores fixture bytes. This qualifies
-client ordering and real application decisions, not provider acceptance, a deployed
-browser, or server-side read attestation. An authorized user can still explicitly
-publish under the existing application policy without presenting verification proof.
-The ten scenarios run on independent local installations; restart cases reopen
-their original custody and use a fresh prepared handle and loopback gateway.
-They demonstrate process termination and connection loss, not power-loss durability,
-provider retention or automatic recovery of an uncertain transfer. The explicit
-reconciliation reuses the original HTTP peer's received chunks; it does not seed a
-new peer from source bytes. Provider reads and catalog publication leave Blob's
-stable state unchanged; application cancellation separately releases the reference.
-
-Applications should commit cancellation at the catalog and abort their local
-transfer/read. A lost or late abort cannot revoke issued authority, retract a PUT,
-or reopen a cancelled draft. Keep original transfer custody after either outcome.
-The pinned [legacy publication helper](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/clients/browser/publication.js)
-also separated immutable preparation and transfer from publication. Its SDK patch,
-browser journal and worker framework are not needed for this consumer; no legacy
-code or recovery records are imported.
-
-### Chromium and the installed catalog — development 0.100.12
-
-Requalified on 2026-11-17 against the released 0.103.2 code and locked dependencies
-at `6a369f8`: both catalog cases passed with Chrome for Testing 156.0.8078.4 and
-Node 24.21.0. Platform 0.34.13, Protocol 0.3.5, Runtime 0.23.16 and Testkit 0.108.0
-replace the original qualification cohort; browser Platform remains 0.2.0.
-`target/browser-refresh-01032/qualification.log` retains the run, including the
-three separate browser transport scenarios. No implementation change was needed.
-
-`make test-browser-application BROWSER=/absolute/path/to/chrome` reuses the installed
-composition and the real Chromium runtime fixture. Each of its two independent
-installations supplies a newly recovered original proof and its trust root to the
-browser. Chromium authenticates it, commits its IndexedDB claim, sends the tree and
-six chunks, reloads, refuses upload replay and verifies the received bytes against
-the original declaration. The actual application catalog stays empty after PUT
-acknowledgments. Successful verification then precedes the owner's signed
-publication call.
-
-Both cases hold the read remainder through a supported same-format upgrade of the
-application and callback host: stop the application, drain/stop Blob, upgrade both,
-start Blob with admission still closed, explicitly activate the same maintenance
-attempt, then start the application. The fixture compares both stable images before
-and after upgrade; it never replaces state or reissues upload authority.
-
-The cancellation case first cleans the actual draft, then performs that upgrade.
-Chromium still verifies the valid remainder, but the ensuing signed publication
-returns `Cancelled` and the catalog remains empty. Original request, dispatch and
-certificate bytes are unchanged; cleanup retains the full declared provider
-exposure in both cases. Readback and the subsequent publication decision leave
-Blob's post-maintenance stable image unchanged.
-
-The private test pipe carries only synchronization bytes. Rust continues to own IC
-signing and Wire application calls; Chromium owns proof authentication, custody and
-HTTP transfer/read execution. This is installed local composition, not a browser
-signing integration, deployed UI, read attestation or Caffeine acceptance witness.
-No production code, second catalog or new recovery ledger is added. This retains
-the legacy publication helper's ordering invariant cited above and the
-[legacy lifecycle regression's](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/qualification/ic-blob-storage-pocketic-tests/tests/standalone_lifecycle/mod.rs)
-preservation of original obligations and closed admission across upgrades. No
-legacy code or IC-history recovery mechanism is imported: the rewrite qualifies
-ordinary upgrades under trusted controller custody, not snapshot restoration or
-arbitrary rollback. The test is explicitly selected and excluded from routine
-Node/installed callback runs because it requires an externally supplied browser.
+The [November 0.103.2 qualification record](https://github.com/dragginzgame/ic-blob-storage/blob/0fcf45b52df9ca8af44a31df5e27f0b5f1979bb4/docs/design/reference-application.md#chromium-and-the-installed-catalog--development-010012)
+identifies the browser, dependency versions, retained log and lifecycle
+regression used for that run.

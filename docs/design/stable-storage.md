@@ -47,18 +47,52 @@ See the [historical OP contract](native-storage.md).
 ## Qualification
 
 `make test-standalone` exercises ordinary upgrades with live and released
-references. For the opt-in refusal tests, build each predecessor from its exact
-tag and lockfile. Use `BLOB_INCOMPATIBLE_STABLE_WASM` for an incompatible standalone
-module such as 0.116.0 or 0.110.0. Use `BLOB_OP_WASM`
-for the 0.104.0 OP module. Each test populates a disposable instance, drains it and
-attempts an ordinary upgrade. After refusal it compares the installed module hash
-and stable bytes with the original and reads back the maintenance attempt and
-outstanding exposure.
+references. Its default run skips both incompatible-predecessor tests. To run
+one, build the replacement and prepare the simulator from the repository root.
+Select the predecessor from its exact tag and lockfile. For 0.104.0 use the
+[prepared OP artifact](native-storage.md#artifact-preparation).
+
+```bash
+make install-test-server build-host
+export BLOB_TEST_SERVER="$PWD/.tools/blob-test-server"
+BLOB_WASM=$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "ic_blob_storage_canister") | .filenames[] | select(endswith(".wasm"))] | if length == 1 then .[0] else error("expected one host Wasm") end' target/blob-wasm-artifacts.jsonl)
+export BLOB_WASM
+```
+
+For the 0.116.0 stable predecessor, substitute its reviewed Wasm path and run
+the named refusal test. For 0.110.0 also set
+`BLOB_INCOMPATIBLE_STABLE_WASM_POSITIONAL=1` on that invocation. Leave that
+variable unset for 0.116.0.
+
+```bash
+BLOB_INCOMPATIBLE_STABLE_WASM=/path/to/0.116.0-host.wasm \
+  cargo test --locked --manifest-path qualification/Cargo.toml \
+  -p ic-blob-storage-tests --test standalone \
+  populated_stable_source_survives_refused_directory_upgrade -- --ignored --exact
+```
+
+For the 0.104.0 OP predecessor, use its separate test.
+
+```bash
+BLOB_OP_WASM=/path/to/prepared-0.104.0-host.wasm \
+  cargo test --locked --manifest-path qualification/Cargo.toml \
+  -p ic-blob-storage-tests --test standalone \
+  populated_op_source_survives_refused_stable_upgrade -- --ignored --exact
+```
+
+Require one passing named test. Each test populates and drains a disposable
+instance, attempts the incompatible upgrade, then checks the original module
+hash, stable bytes, maintenance attempt and outstanding exposure.
+
+Retained tagged refusal logs cover the 0.110.0 → 0.111.0 directory transition
+(`target/01110-release/exact-tag-refusal.log`), 0.115.0 → 0.116.0 host and
+app (`target/01160-release/old-{host,app}-refusal.log`), 0.116.0 → 0.117.0
+control record (`target/01170-release/old-host-refusal.log`) and 0.117.0 →
+0.118.0 catalog (`target/01180-release/tagged-app-refusal.log`).
 
 `make test-capacity` exercises distinct, shared and reserved objects at full history. [Standalone measurements](standalone-capacity.md)
 
 The bounded control record and lifecycle guard originated in Blob's
 [0.103.3 implementation](https://github.com/dragginzgame/ic-blob-storage/tree/v0.103.3/crates/ic-blob-storage/src/local/persistence).
-The Storage 0.80 adoption retains those record codecs and the existing reopen
-checks. Closed admission and retention of obligations across upgrades also follow
+Later formats retained the bounded record and reopen checks while changing the encoding. Closed admission and retention of obligations across upgrades also follow
 the [legacy lifecycle regression](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/qualification/ic-blob-storage-pocketic-tests/tests/standalone_lifecycle/mod.rs).

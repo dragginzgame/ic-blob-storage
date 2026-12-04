@@ -14,75 +14,23 @@ make install-browser-tools
 make test-browser
 ```
 
-Setup runs locked `npm ci --ignore-scripts`: Platform 0.2.0 supplies IC verification;
-esbuild 0.28.2 bundles the browser qualification entry point. Both were the latest
-published stable versions at selection. Normal tests never install dependencies.
-The byte-transfer entry point itself uses standard Web Crypto, Fetch and Streams.
-The tests use Node's Web APIs, retained first-party protocol vectors and an owned
-loopback HTTP server. They do not qualify a deployed browser or Caffeine gateway.
-`make test-callbacks` adds the real installed reference application: the same
-six-chunk declaration goes through authorization, proof recovery, transfer,
-verified read and catalog publication. Actual connection cuts and client-process
-termination retain unpublished drafts; restarting cannot replay the transfer. See the
-[composition evidence](../../docs/design/reference-application.md#transfer-and-verified-read-composition--development-01009).
+Setup installs the [locked npm dependencies](package-lock.json). The byte-transfer
+entry point uses Web Crypto, Fetch and Streams. Node tests use an owned HTTP peer.
+`make test-callbacks` adds the installed issuer and application catalog.
 
-For actual Chromium transport qualification, supply an installed executable explicitly:
+For Chromium, supply a prepared executable and run either target:
 
 ```sh
 make test-browser-runtime BROWSER=/absolute/path/to/chrome
-```
-
-This launches a separate disposable profile, serves the real ES module and reads
-from a second loopback origin with CORS. It checks the original six-chunk vector,
-input mutation, read corruption/truncation/excess, partial HTTP status, refused
-redirects, missing CORS permission, a stream deadline and pre-cancellation. The peer
-counts requests to detect retries or redirect following. Diagnostics stay under
-`target/browser-runtime-*/`; profiles are removed after the run, including failures.
-It also authenticates a retained local PocketIC certificate against its original
-request, uploader, issuer and root, then sends one tree and six chunks. The shipped
-experimental custody module commits an IndexedDB claim with strict durability
-before returning permission to send. Missing custody, changed provider binding,
-corrupt or altered proof, replacement provisioning and concurrent claims refuse.
-The peer checks CORS preflight, serial PUTs (including a held
-chunk reply), exact received bytes and readback. Three isolated runs cover successful
-acknowledgments, a broken final HTTP reply after all bytes arrive, and caller cancellation
-while the first chunk reply is held. Failures report possible exposure, the interrupted
-chunk index and only prior acknowledgments. The cancellation barrier waits for actual
-peer receipt; abort must close that request and no later chunk may arrive.
-A full page reload recreates the client; the retained claim refuses a second
-transfer before any PUT. A separate explicit GET then verifies received bytes,
-including after the uncertain final reply; incomplete cancelled bytes must refuse.
-No automatic upload retry or publication follows. Each run tests one origin/profile,
-not eviction, stale-profile restore, power loss or multi-device coordination.
-The retained public proof and local trust root cannot authorize mainnet. This
-optional target requires Node 24+ and the explicit npm setup above; it installs no
-browser. Native macOS execution remains unqualified.
-Chrome for Testing 156.0.8078.4 passed both targets on the 0.103.2 code and locked
-dependencies (2026-11-17, checkout `6a369f8`, Node 24.21.0). All three transport
-scenarios and both installed catalog/upgrade scenarios passed; evidence is in
-`target/browser-refresh-01032/qualification.log`. This is browser
-execution against a controlled HTTP peer, not a deployed application or evidence
-of Caffeine upload admission or serving behavior. Separate bodyless OPTIONS calls
-to its two public upload routes returned HTTP 200 and advertised PUT, wildcard
-origin and the required headers; see the [provider observation](../../docs/design/caffeine-observation.json).
-
-To join Chromium to the installed reference application's real catalog, run:
-
-```sh
 make test-browser-application BROWSER=/absolute/path/to/chrome
 ```
 
-This opt-in local fixture recovers a fresh installed issuer's original proof and
-uses browser IndexedDB custody, cross-origin PUTs and verified readback. Upload
-acknowledgments leave the catalog empty; reload refuses upload replay. A verified
-read precedes the owning user's publication call. A second case cancels the draft
-while readback is pending: the valid late read still cannot publish it. Rust owns
-the actual signed application calls through private test pipes; this does not
-provide a deployed browser UI or browser IC signing. Both cases preserve unresolved
-provider exposure after cleanup. They also hold readback across stop/drain and
-same-format upgrades of both canisters, preserving stable state, original proof
-and explicit admission activation. This does not qualify snapshot recovery. See the
-[installed browser evidence](../../docs/design/reference-application.md#chromium-and-the-installed-catalog--development-010012).
+The runtime test exercises proof authentication, cross-origin serial PUTs,
+read verification and cancellation. Reloading the same profile must preserve
+the IndexedDB transfer claim even after a lost final reply. The application
+test adds signed catalog decisions across upgrades. Rust signs the application
+calls and Chromium owns proof custody and HTTP. Both use controlled peers.
+[Installed catalog qualification](../../docs/design/reference-application.md#chromium-and-the-installed-catalog)
 
 ## Application boundary
 
@@ -132,11 +80,6 @@ even a partial claim prevents another process or gateway selection from replayin
 The installed fixture exercises this real adapter, including a fresh-process refusal.
 Browser applications can select the experimental adapter below; they cannot run
 the native CLI. Application permission and cancellation remain caller responsibilities: an authentic historical proof does not grant current permission.
-
-This explicit callback works around the current Storage rewrite by keeping
-transfer preparation independent of canister persistence. It is not a new storage
-adapter or an alternate ledger. The existing live enrollment probe remains
-unchanged; this client does not provide its upgrade/migration path.
 
 ## Experimental browser proof and custody
 

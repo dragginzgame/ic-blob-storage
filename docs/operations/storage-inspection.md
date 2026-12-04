@@ -33,17 +33,8 @@ Start with `blob --help`, then use a group's help for its operations:
 | `blob transfer claim` | Authenticate proof and claim one transfer offline |
 | `blob maintenance --help` | Advanced host inspection and upgrade operations |
 
-Use `--help` after any operation for its required inputs. Since development
-0.100.11, the former flat commands use these groups: for example,
-`recover-certificate` becomes `certificate recover`, and `prepare-drain` becomes
-`maintenance prepare-drain`. Update scripts when updating the CLI; old command
-spellings are not aliases. Existing custody records and request identities remain
-unchanged. Maintenance's prepare/dispatch/observe stages remain explicit.
-
-The grouping reviewed the predecessor's argument routing at
-[`25bed135`](https://github.com/dragginzgame/ic-blob-storage-legacy/tree/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage-cli/src/native/arguments).
-It retains explicit operation selection before execution. No legacy command
-implementation or provider/recovery state was imported.
+Use `--help` after an operation for its required inputs. Recover existing
+certificate and transfer claims with the CLI that prepared them.
 
 ## One uploader in a Blob installation
 
@@ -356,7 +347,7 @@ to upload now. Caffeine acceptance of this recovered proof and the lifetime of i
 authority remain unqualified. Local final release does not revoke an old certificate.
 Neither does the original ingress deadline: a later certificate may authenticate
 the same earlier reply. Certificate time is observation time, not an upload-expiry
-promise; see the [lifetime witness](../design/caffeine-contract-review.md#authority-lifetime-separate-clocks--development-01009).
+promise; see the [lifetime witness](../design/caffeine-contract-review.md#authority-lifetime).
 
 ## Claim one transfer offline
 

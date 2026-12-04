@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.118.4] - Unreleased
+
+### 🔧 Tooling
+
+- Both workspaces select Toko Tooling 0.47.7. The CLI verifies the refreshed
+  snapshot before guarded operations.
+- Release preflight requires the prepared changelog version to match the requested checkpoint.
+
+### 📦 Dependencies
+
+- Both Rust workspaces lock IC Logging 0.26.5, Metrics 0.30.28, Storage 0.80.10
+  and Wire 0.34.8.
+
+### 📚 Documentation
+
+- Clarify current storage qualification, certificate custody and browser
+  verification. Link historical OP build instructions and capacity measurements
+  to their original revisions.
+
 ## [0.118.3] - 2026-12-03
 
 ### 🔧 Tooling

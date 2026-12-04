@@ -1,15 +1,10 @@
 # Application and host boundary
 
-Design continuation, 2026-11-14. This specifies the integration boundaries of the
-[offline asset catalog](../../crates/ic-blob-storage/examples/local_asset/main.rs),
-and the [installed reference application](reference-application.md), with local
-catalog qualification distinguished from live provider acceptance. The local
-[transfer/read/catalog composition](reference-application.md#transfer-and-verified-read-composition--development-01009)
-now joins those boundaries with the real application and an owned HTTP peer. The first reference
-consumer is a public asset catalog with two uploaders and distinct references for
-`scene` and `preview`. It is a reference application, not a selected production
-Dragginz asset pipeline. The [main design](ic-blob-storage-design.md) owns scope,
-provider gate D0 and lifecycle requirements.
+The [reference application](reference-application.md) is a public asset catalog
+with two uploaders and distinct references for `scene` and `preview`. Its
+[installed composition](reference-application.md#transfer-and-verified-read-composition)
+uses the real catalog and a controlled HTTP peer. The [product design](ic-blob-storage-design.md)
+owns provider acceptance and lifecycle requirements.
 
 ## Callers and placement
 
@@ -66,8 +61,9 @@ The current experimental supplier surface supports that local witness:
 | Read domain state | `Service::inspect(caller, Inspection)` | Preserve upload/reference inspection permissions; a public query never receives application authority merely because it runs inside the child |
 | Maintenance | `Service::inspect_management(caller)` and `Service::is_drained()` | Preserve Blob's exact drain/activation attempt and configured manager; combine its readiness with the catalog and actual runtime-call draining |
 
-Use the supplier's `protocol::{Command, Inspection, Installation, Outcome,
-Observation, RPC_LIMITS}` at the selected boundary. Do not copy DTOs, add a Blob
+Use `ic_blob_storage::protocol` for `Command`, `Inspection`, `Installation`,
+`Outcome` and `Observation`. The transport budget is
+`ic_blob_storage_wire::RPC_LIMITS`. Do not copy DTOs, add a Blob
 adapter crate here, or depend on the standalone canister executable. Align shared
 Storage/Platform type identities in the actual Canic build; a matching type name
 or this table is not compilation evidence. The current record remains bounded to
@@ -168,122 +164,33 @@ uploader to inspect application-wide references.
 
 ## Provider-facing identity gate
 
-The reviewed SDK calls the certificate method with only a root. Local registration
-now accepts a decoded root and resolves its original grant; the earlier upload-ID
-registration entrypoint has been replaced. A host must never select the latest
-grant. Besides simultaneous ambiguity, consider a delayed root-only request
-from U after cancellation of grant G1 and admission of G2 for the same root/U.
-It carries no G1/G2 identity. One currently eligible grant does not resolve that
-historical ambiguity.
+The SDK requests a certificate by root. A delayed request for a cancelled
+grant carries no upload ID that could distinguish it from a later grant for
+the same root. Blob therefore reserves each admitted root for its original
+upload permanently, including after cancellation or expiry. Matching uses of
+an Open object acquire references without another issuance right.
 
-The maintainer selected the conservative rule: every admitted root keeps its
-original upload lifetime, including after cancellation/expiry before registration.
-The local model now refuses G2, including for a different uploader. Matching uses
-of an Open object attach references without another registration right. The root
-claim occupies bounded history permanently; this restriction means cancelled
-content cannot restart under the same root. There is no configuration switch.
-The local registration transition resolves that lifetime and rechecks its original
-uploader, state and deadline before changing references/accounting. It exposes no
-reusable eligibility permit and selects no attached use. An eventual host must
-preserve this rule and never treat a prior assessment as a lock. Actual provider
-scope, original-proof recovery and closure remain D0 requirements; the local rule
-does not qualify a certificate endpoint or retract an already issued certificate.
+The [embedding adapter](../../crates/ic-blob-storage/README.md#embedding-the-caffeine-upload-update)
+resolves that original grant and checks the captured uploader, state and
+deadline during registration. Final release cannot retract an issued
+certificate. Provider scope, proof recovery and charge closure remain open.
 
 ## Evidence and acceptance
 
-Read-only legacy review at `25bed1352f3d2b9659f0d2583f50fa9af859ea84` covered
-[host caller capture](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage-canister/src/api/mod.rs),
-[certificate boundary tests](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage/src/ops/service/uploads/tests/certificate_boundary/mod.rs),
-and [reference outcome tests](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage-cli/src/native/submit_reference/tests/mod.rs).
+The [signed standalone tests](../../qualification/ic-blob-storage-tests/tests/signed.rs)
+exercise the real host through a PocketIC gateway. Distinct signers cover the
+application, manager and two uploaders. A lost registration reply can be inspected
+by its original upload ID. A repeat registration refuses. The
+[reference-app qualification](reference-application.md#evidence) covers actual
+inter-canister caller capture, cancellation across awaits, bounded cleanup and
+same-format upgrades.
+
 The [legacy certificate resolver](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage/src/ops/service/uploads/certificate/mod.rs)
-also resolves the root's original permission before checking its actual uploader
-and committing exposure. This continuation retains that lookup/authorization order
-in the existing local transition, without the stable-index machinery, text parser,
-assessment endpoint or provider reply. There is no parallel upload-ID entrypoint.
-Retain captured identity, exact original permission, rechecking after assessment,
-and the separation of historical result/current liveness/uncertainty. Do not import
-endpoint macros, tenant routing, CLI dispatch journals or recovery stores. No source
-code from these files is copied in this continuation.
-
-| Witness | Present evidence or required installed check |
-| --- | --- |
-| Unknown release, delayed authorization, then cleanup | New owner-local regression exercises cleanup both before and after local registration; late authorization replay cannot resurrect the use |
-| Cancellation while publication waits on Blob | Installed real application refuses a pending cross-subnet publication after local cancellation |
-| Catalog removed but cleanup reply discarded or remote call fails | Installed application retains exact cleanup intent across upgrade; replacement asset and reference remain untouched |
-| Browser impersonates A, or another uploader knows an ID | Signed host tests cover direct identities; installed application captures its caller and denies another user's draft operations |
-| Two reserved roots have different uploaders/deadlines | Local root-resolution regression checks the original grant, first reference and accounting; another grant or attachment cannot substitute authority |
-| G1 cancelled/expired, G2 attempts root reuse, G1 registration arrives late | Owner-local regression refuses G2 without reserving its IDs and refuses G1 registration; an installed root-only endpoint must preserve that rule |
-
-The first and final two rows have local regressions. The first models an unresolved authorization
-by applying it after an unknown release, not an IC transport schedule. Existing
-example tests cover local publication/refusal. The installed application now
-qualifies its durable decisions and actual callbacks separately from the D0 gate;
-an integrated provider transfer/read journey still requires that contract.
-
-The [signed standalone witness](../../qualification/ic-blob-storage-tests/tests/signed.rs)
-now exercises the existing production host through an owned PocketIC HTTP gateway.
-Distinct deterministic signing identities represent application, manager and two
-uploaders. Wrong callers cannot authorize/register; uploaders cannot release or
-retain application references or inspect application-wide usage. A second uploader's
-attached use does not acquire the original uploader's registration right.
-After deliberately discarding a completed registration reply, a fresh Agent inspects
-the same upload and a repeat registration refuses. Application cleanup and historical
-authorization replay retain released references and unresolved declared exposure.
-Queries verify signatures and updates verify certified outcomes against the fixture's
-independently obtained root; a wrong root must fail certificate verification.
-
-This carries forward the inspected legacy certificate-boundary rule that the root
-locates the original permission, plus its reference-result distinction between an
-old outcome, current liveness and retry authority. It uses existing Platform Agent
-and Wire APIs, with no CLI journal, provider proof, adapter or product change.
-The application authority in that test is a native signer; it does not qualify
-canister forwarding, cancellation during a callback, network interruption or recovery
-of a usable provider certificate.
-
-`make test-application` separately installs the real Blob host and the product
-[reference application](reference-application.md). The application has immutable users/target, durable drafts
-and bounded-wait calls, with no automatic retry. It exposes catalog operations,
-not arbitrary Blob command forwarding. The installed test qualifies publication
-and cancellation across actual calls, delayed authorization, exact retry after a
-discarded cleanup reply, stopped-host failures, same-format upgrade and capacity
-exhaustion with cleanup still possible. Publication leaves Blob’s public domain projections unchanged.
-
-The targeted legacy review rechecked its host caller capture and
-[reference-status regressions](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage/src/ops/service/uploads/tests/reference_status_boundary/mod.rs).
-Retain exact caller/target checks and inspection after release or suspension; use
-the existing rewrite projection instead of legacy tenant/binding DTOs and fences.
-Its invalid/changed-input refusals also motivate the app's installed boundary checks:
-invalid drafts preserve their IDs, while wrong-method, trailing-byte and oversized
-frames at each of its five hooks preserve both app and Blob stable state. These
-qualify this host's wiring, not Wire's full codec matrix or legacy DTO compatibility.
-The [legacy browser publication flow](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/clients/browser/publication.js)
-and its [regressions](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/tests/browser/publication.mjs)
-reinforce original-input binding and cancellation rechecks after awaits. The
-[recovery orchestration](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage/src/workflow/installation/recovery/mod.rs)
-also revalidates its original binding after asynchronous effects. Retain those
-invariants here through one immutable draft and final local checks; omit the
-legacy catalog framework, recovery fences and platform-history machinery.
-No legacy code was copied. These witnesses qualify the local reference application,
-not a live provider, arbitrary state replacement or production asset pipeline.
-
-The [legacy installed lifecycle regression](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/qualification/ic-blob-storage-pocketic-tests/tests/standalone_lifecycle/mod.rs)
-also checks that rejected replacement settings preserve the prior installation and
-obligations. The reference-app journey retains that regression through its existing
-unit upgrade argument contract, without legacy owner fences or recovery orchestration.
-It additionally proves that the app's pending-call guard traps an actual upgrade
-while a cross-subnet Blob call is outstanding, then allows that original call to
-finish with stable state unchanged. No fixture host or production fault mode is used.
-The same rejection-preserves-state principle now covers three disposable reference
-applications: empty memory, invalid storage and a populated record copied from a
-different installation. These are new cases for this app's reopening boundary,
-not copied legacy recovery logic. The simulator injects bytes only into disposable
-recipients; the original catalog, cleaned history and Blob ledger remain intact.
-This does not qualify recovery from an older snapshot of the same installation.
-
-The [legacy admission path](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/crates/ic-blob-storage/src/ops/service/uploads/admission/mod.rs)
-binds exact permission recovery to its original uploader/deadline. Retain that
-no-renewal invariant, without copying its permission/fence machinery. The narrow
-nonadmission meaning of `Authorize::Expired` is established by this rewrite's own
-lookup order, not inferred from legacy errors. The installed journey reproduces
-the previously stuck cancellation and proves cleanup without Blob mutation,
-renewal refusal and explicit release of a grant admitted before its deadline.
+established the order of checks: resolve the root’s original grant, then check
+its bound uploader. The [publication helper](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/clients/browser/publication.js)
+bound publication to the original input and rechecked cancellation after waits.
+The [lifecycle regression](https://github.com/dragginzgame/ic-blob-storage-legacy/blob/25bed1352f3d2b9659f0d2583f50fa9af859ea84/qualification/ic-blob-storage-pocketic-tests/tests/standalone_lifecycle/mod.rs)
+required rejected replacement settings to preserve obligations. The rewrite
+implements these checks through one immutable draft, the service’s retained
+grant, and installation-bound reopening. Its expiry result follows the current
+authorization lookup order. [Earlier comparison and regression details](https://github.com/dragginzgame/ic-blob-storage/blob/0fcf45b52df9ca8af44a31df5e27f0b5f1979bb4/docs/design/application-boundary.md#evidence-and-acceptance)

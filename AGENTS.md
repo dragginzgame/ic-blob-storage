@@ -41,13 +41,9 @@ Read [the current handoff](docs/status/current.md) first.
   lockfile, accepted on 2026-11-15. Its unpublished packages have independent
   explicit versions and sit directly under that directory. Both workspaces select
   the same installed Toko Tooling payload; only product crates inherit release versions.
-- No initial commit, remote creation, push, publication or live-provider effect
-  is implied by the local scaffold. Custom future deployment entrypoints must
-  admit the tooling snapshot before effects.
-- The maintainer explicitly approved the experimental local service model while
-  D0 remains open, and subsequently authorized progressing to a locally installed
-  standalone host and Caffeine calls when ready. Carry that authorization forward;
-  do not request it again merely to cross the former no-deployment boundary.
+- Custom deployment entrypoints must admit the tooling snapshot before effects.
+  The maintainer authorized the locally installed standalone host and qualified
+  Caffeine calls while D0 remains open.
   Provider calls still require a concrete qualified operation, durable custody of
   possible effects and an identified fresh target/account; authorization is not
   evidence of provider support, bounded charges or closure. Keep declared-byte

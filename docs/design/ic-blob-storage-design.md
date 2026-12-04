@@ -1,8 +1,8 @@
 # IC Blob Storage design
 
-Status: accepted product scope and ownership; experimental local implementation.
-Provider contracts remain proposed; API and persistence are not frozen.
-Date: 2026-11-14. Reconciled with the current implementation and qualification.
+Product scope and ownership are accepted. API, persistence and provider
+contracts remain experimental. See the [current handoff](../status/current.md)
+for the release, active work and live custody.
 
 ## 1. Product direction
 
@@ -66,25 +66,11 @@ provider review.
 
 ### D0 first gate: supported independent Caffeine access
 
-The selected candidate is an independently installed Rust host using Caffeine
-storage. DFINITY now supplies a reviewed public Rust deployment, funding and
-account-linking recipe; anonymous mainnet reads confirm the advertised Cashier
-interface and successful gateway/price queries. See the
-[independent qualification review](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#independent-qualification--2026-11-15)
-for pinned source, observations and limits. This supersedes the earlier absence
-of an enrollment recipe. The separate payer/owner path is the next bootstrap
-candidate; no automatic funding subsystem is added to Blob.
-
-The [fresh payer funding witness](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#fresh-payer-funding-witness--2026-11-15)
-now establishes one acknowledged deposit/credit path. **Fresh owner enrollment
-and the full provider contract remain unqualified.** The
-maintainer directs independent research and experiments without Caffeine outreach;
-provider correspondence is not a prerequisite. Complete this table with sourced
-contract evidence, bounded observations and explicit remaining limitations before
-freezing identities, APIs or persistence. A passing sample cannot establish a
-universal guarantee; unknown enforcement stays declared-only accounting and
-unknown closure stays unresolved exposure. No generic provider abstraction or
-speculative certificate format is a substitute.
+The candidate is an independently installed Rust host using Caffeine storage.
+The November rewrite probe tested the published payer/owner recipe. Toko
+staging selected project self-funding and reached a missing-account
+403 at tree admission. The [current handoff](../status/current.md) separates the
+staging investigation from the consumed rewrite probe. General provider guarantees remain open.
 
 | Contract question | Required answer/evidence | Current disposition |
 | --- | --- | --- |
@@ -97,30 +83,12 @@ speculative certificate format is a substitute.
 | Closure | Evidence of deletion and separate final charge cutoff, including late effects | Unqualified; retain unresolved Closing objects |
 | Charging and limits | Upload, storage and download charges; behavior after balance exhaustion; enforceable caps, if any | Account-specific evidence required; prefunding is not a liability cap |
 
-The feasibility witness must join independent host enrollment, account/namespace
-binding, usable upload authority, direct SDK transfer and the retention protocol.
-Read-only contract/source review comes first. The maintainer has authorized
-Caffeine calls when the implementation is ready and use of the local
-`canic-mainnet` wallet for needed cycles; carry that authorization forward.
-A live witness still needs an identified fresh installation/account, explicit
-resource bounds and durable custody of all possible effects. If independent access is unsupported,
-stop this delivery path and return the product choice to the maintainer.
-
-D0 selects evidence-backed rules and their limits, without requiring a live test
-of an unimplemented host. D1 qualifies installed local rules with labelled
-substitutes; bounded D2 experiments can refine the selected contract, while
-missing guarantees remain open. The
-[field enforcement matrix and qualification sequence](caffeine-contract-review.md#field-enforcement-required-before-registration)
-specify the next witnesses and stopping points. The legacy November deletion
-follow-up still did not establish closure. The maintainer initially approved
-an experimental heap-only model, then expanded that scope to a locally installed
-standalone host and Caffeine calls when ready. Local caller and upgrade testing
-may therefore proceed with provider effects disabled while D0 remains open.
-This is experimental qualification, not D0/D1 completion or a frozen API/persistence
-format. Real upload authority still requires durable control state and the
-applicable provider contract; the existing heap-only model cannot supply it.
-Provider-call authorization does not authorize issue comments, email or other
-outreach, or importing the predecessor's accounts and outstanding obligations.
+D0 requires evidence of host enrollment, account and namespace binding, usable
+authority, direct transfer and retention semantics. D1 exercises installed local
+behavior with controlled peers. Bounded D2 observations can refine D0 while
+general guarantees remain open. Use the [field enforcement matrix](caffeine-contract-review.md#field-enforcement-required-before-registration)
+to identify the missing witness. Live operations remain subject to the
+[repository authority and custody rules](../../AGENTS.md#scope).
 
 ## 3. Scope and exclusions
 
@@ -194,87 +162,22 @@ needs them; Blob owns the durable work being resumed.
 
 ### Selected crate layout
 
-The maintainer accepted this layout on 2026-11-14. The library, experimental host
-and installed test package now exist. The maintainer approved the minimal owned
-browser transfer client on 2026-11-15; its first local implementation exists.
-The separate qualification workspace was accepted on 2026-11-15.
+The five [product crates](../../Cargo.toml) share a version and lockfile.
 
-```text
-crates/
-  ic-blob-storage/           # Reusable service library; exists today
-  ic-blob-storage-wire/      # Shared RPC codec and optional native schemas
-  ic-blob-storage-canister/  # Experimental standalone Wire host
-  ic-blob-storage-cli/       # Native storage inspection, enrollment proposals and maintenance
-  ic-blob-storage-reference-app/ # Standalone durable application catalog
-clients/
-  browser/                  # Minimal owned client; no automatic transfer replay
-qualification/
-  Cargo.toml                # Independent unpublished qualification workspace
-  Cargo.lock                # Qualification dependency graph
-  ic-blob-storage-tests/     # Real host Wasm exercised in PocketIC
-  ic-blob-storage-reply-probe/ # Installed codec-failure rollback fixture
-```
+| Owner | Responsibility |
+| --- | --- |
+| `ic-blob-storage` | Service rules, durable records, Caffeine integration and read verification |
+| `ic-blob-storage-wire` | RPC contracts, frame codecs and native inspection schemas |
+| `ic-blob-storage-canister` | Standalone endpoints, caller capture, Storage bootstrap and lifecycle |
+| `ic-blob-storage-cli` | Native inspection, signed-request custody, guarded installs and maintenance |
+| `ic-blob-storage-reference-app` | Application drafts, publication decisions and cleanup across calls to the standalone host |
+| [Browser client](../../clients/browser/README.md) | Caller-owned transfer claim, serial uploads and verified reads |
+| [Qualification workspace](../../qualification/Cargo.toml) | PocketIC suites and installed callback, enrollment and reply probes. Packages have independent unpublished versions and a separate lockfile. |
+| [Canic adapter](application-boundary.md#canic-adapter-handoff) | Embeds the library alongside the application catalog. Canic owns the adapter, fleet integration and its composition tests. |
 
-The five production crates share the root Cargo workspace and lockfile. The
-standalone host depends on the library, captures callers, mounts endpoints,
-supplies memory grants and composes lifecycle hooks. It owns no alternate ledger
-or business rules. The library exports no canister endpoints merely by linking it.
-Canic owns its adapter in the Canic repository. The adapter composes the
-Blob service and the shared Wire crate.
-The [Canic adapter handoff](application-boundary.md#canic-adapter-handoff) maps the
-current Service API to a first embedded catalog witness, including trusted local
-authority, one Storage bootstrap and atomic catalog/reference failures. Its
-[composed witness review](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#composed-witness-reviewed--2026-11-15)
-records Canic's implemented adapter and installed local evidence, separately from
-the still-open fleet management and provider journey. The
-[current fleet integration handoff](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#fleet-integration-handoff--2026-11-16)
-records its completed immutable source pin and the owning Canic implementation issues.
-
-The [reference application](reference-application.md) owns its bounded drafts,
-publication decisions and cleanup intent in a separate canister. It calls the
-standalone host's existing methods; it adds no Blob ledger or generic adapter.
-
-Initially organize the library by upload, objects/references, persistence and the
-concrete Caffeine boundary, introducing modules as behavior arrives. Keep one
-production state implementation. These responsibilities do not require a trait
-or crate per noun. Directory modules keep their tests beside `mod.rs`; the current
-reference owner and its tests remain one module with the same public Rust path.
-
-`qualification/` is for installed-service tests, not ordinary domain tests. Its
-packages are unpublished test-role members of their own workspace, using
-the real standalone Wasm artifact and PocketIC. It exercises captured IC callers,
-endpoints and upgrades. PocketIC supplies caller identities; this is not a live
-signed-ingress or provider-certificate witness.
-It must not contain a second Blob engine or a test-only canister standing in for
-the production host. Local substitutes cannot establish Caffeine guarantees.
-
-Keep native domain tests with their library owner. Canic composition tests stay
-in Canic; browser transfer tests stay with the client. `make test-standalone` owns
-the focused installed check. The qualification manifest and lockfile isolate its
-simulator dependencies from the product workspace, following the installed Toko
-layout. Packages retain explicit private versions independently of product releases.
-Both workspaces select the same tooling payload and inherit the common lint policy.
-There is no empty package or generic harness.
-
-Extract a runtime-free contracts package only when the remote client needs shared
-types without service storage dependencies. The native admin binary serves
-guarded maintenance and [storage inspection](../operations/storage-inspection.md):
-one application's uploader inventory, a separate provider-reported account view,
-and an offline enrollment proposal. The library derives uploader inventory from
-existing grants and references; application authority remains required and shared
-roots count once per view. This adds no persistent index or provider effect.
-The CLI consumes the same protocol types and Platform Agent; the service library
-does not depend on it. Do not pre-create the predecessor's five-package
-layout or its independent release groups.
-
-Canic stays out of the library's dependencies, ordinary tests and standalone
-development path. Canic owns its composed qualification. Blob's independent
-checks must remain usable when a downstream adapter has an incompatible graph.
-Platform owns external IC runtime/protocol adapters; Wire owns codecs for our
-RPC. Required provider encodings stay at the external boundary. SDK/protocol
-semantics are D0 design inputs. Exact versions are implementation choices only
-within that understood contract and after compatibility qualification; they are
-not inherited from the legacy lockfile.
+Each host supplies exclusive leases from one Storage bootstrap. Hosts mount endpoints explicitly. Domain tests live with the
+service, browser tests with the client. Blob’s standalone build and tests run
+independently of Canic. Both Rust workspaces use the installed Toko snapshot.
 
 ## 5. Small domain model
 
@@ -423,7 +326,7 @@ or expire away an Open/Closing object's exposure. Refusing another issuance call
 does not stop delivery or independent recovery of an already committed IC result.
 The original ingress expiry also does not expire that historical result's derived
 authority: a later IC read-state certificate can attest the same reply after that
-deadline. Keep [grant, ingress, certificate and provider lifetimes distinct](caffeine-contract-review.md#authority-lifetime-separate-clocks--development-01009).
+deadline. Keep [grant, ingress, certificate and provider lifetimes distinct](caffeine-contract-review.md#authority-lifetime).
 
 Closing retains every issued, possibly issued or unresolved upload authority.
 Before settlement, prove that authority cannot recreate bytes or charges: for
@@ -546,161 +449,24 @@ Until that rule exists, no eviction or sustained-use claim is supported.
 
 ## 8. Persistence and lifecycle
 
-### Experimental installed profile in 0.100.2
+The [stable storage contract](stable-storage.md) owns the record formats,
+allocation limits, fresh-install and reopen checks, and predecessor disposition.
+The [0.100.2 installed profile](https://github.com/dragginzgame/ic-blob-storage/blob/0fcf45b52df9ca8af44a31df5e27f0b5f1979bb4/docs/design/ic-blob-storage-design.md#experimental-installed-profile-in-01002)
+records the earlier Wire layout and its original qualification.
 
-The authorized local host uses `local::persistence::Service` around the existing
-model, with one host-granted `blob.control.v1` Storage lease. One versioned Wire
-record contains the installation principal, immutable authorities/limits, current
-maintenance attempt, upload outcomes and reference targets/dispositions. Root
-indexes, live-reference counts and R/L/E counters are reconstructed, not persisted
-as independent authorities. Missing, foreign, unknown-version or inconsistent
-records refuse reopening. No restore, import, migration or repair path exists.
+### Trusted management path
 
-This profile admits at most 64 historical uploads and 64 historical references.
-Its 64 KiB record bound and bounded Wire traversal apply before publication.
-Every successful mutation rewrites the finite record before replying. Errors in
-domain checks precede mutation; a later encoding/storage failure must trap so IC
-rollback covers the complete synchronous message. Native callers discard an owner
-after a panic. This deliberately simple whole-record strategy is experimental;
-it makes no large-store or sustained-churn performance claim.
+The configured manager controls admission. A controller using the supported
+path drains the current attempt, stops the host, installs a reviewed compatible
+upgrade and verifies reopening before activation. Use the
+[maintenance runbook](../operations/standalone-maintenance.md) for the commands.
+Fresh installs use separate [paired inputs and target checks](reference-application.md#check-proposed-targets).
 
-The library owns one admission gate and monotonic maintenance attempt. Only the
-configured manager can drain or activate. Replaying an old drain does not close a
-reactivated attempt; a stale activation cannot reopen a newer drain. New grants,
-references and registration refuse while drained, while historical success replay,
-inspection, release and expiry remain available under ordinary caller rules.
-The host rejects upgrades before draining and requires closed admission on reopen.
-
-The manager-only, zero-argument Wire update `blob_management` projects the bound
-installation principal, immutable configuration, record format version and current
-maintenance state from this same owner. It performs no stable write and remains
-available while drained. It is an update so a management transport can authenticate
-the replicated outcome; an ordinary query is not a substitute. Neither a decoded
-value nor the format version establishes the installed Wasm's identity or continuity
-after restore. The native admin authenticates the outcome and compares the admitted
-target/configuration and artifact. Its custody chain separately requires original
-management outcomes before activation. Local gateway tests exercise actual signed
-ingress and verified replies; they do not qualify the live IC or provider.
-
-Local qualification uses a fresh simulator instance, explicit drain, stop, ordinary
-same-schema upgrade, start, inspection and activation. The fixture retains the
-controller. Direct host tests cover replacement-argument refusal and pre-upgrade
-rollback; native CLI tests cover original-request custody and interrupted dispatch.
-The supported command set has no destructive replacement path. This does not
-establish snapshot freshness, live deployment or compatibility with arbitrary code.
-The product standalone host implements no external awaits, timers, provider
-callbacks or certificates; the later qualification host exercises candidate
-callbacks and certificate replies locally.
-The full trusted-management policy below still gates effect-capable deployment.
-
-The current selection uses Runtime 0.22.5 for caller/time and generic
-entrypoint/lifecycle hooks, Wire 0.24.0 for bounded RPC codecs, Storage 0.74.1 for
-allocation/Cell mechanics, and Testkit 0.106.0 for authenticated PocketIC 16.1.0
-setup and server custody. Earlier witnesses retain their recorded supplier identities.
-All were selected from stable non-yanked registry releases; no sibling source or
-retired Memory runtime is used. Ordinary RPC admission precedes ingress copying;
-Runtime lifecycle hooks copy the IC-bounded ingress before explicit Wire decoding.
-The library owns only its record format and semantics. Canic can supply a lease
-from its own combined bootstrap without adopting the standalone host.
-
-The [private host codecs](../../crates/ic-blob-storage-canister/src/codec.rs) replace
-Wire Endpoint for [BlobStorage #1](https://github.com/dragginzgame/ic-blob-storage/issues/1).
-Platform remains the sole export/copy/dispatch/reply owner. The guard checks the
-byte allowance and fixed Wire header before payload copying; decode/encode failures
-trap. Application authorization remains in Service and returns typed `Error::Denied`.
-`blob_management` remains a replicated update. Method names/IDs, `RPC_LIMITS`,
-caller capture, storage and lifecycle semantics are unchanged; Canic is optional.
-
-The [installed frame test](../../qualification/ic-blob-storage-tests/tests/endpoints.rs)
-checks exact response frames, malformed/wrong-method/wrong-direction requests,
-exact/excess byte limits and denied callers. It passed against both the saved
-pre-migration host and its replacement. A separate installed reply probe forces
-bounded encoding to trap after a stable write and checks rollback against a
-successful-write control. Production responses are fixed-size; the probe qualifies
-the selected hooks without adding a production fault mode or a second Blob engine.
-The populated standalone witness also passed with the pre-migration Wasm installed
-first and the replacement used for upgrades, retaining identities and accounting.
-
-This carries forward the inspected legacy host's separate fresh/open paths and
-lifecycle regressions for retained identities, rejected replacement settings and
-closed admission after upgrade (source links in §12). It deliberately excludes
-per-owner fences, IC-history recovery and funding/gateway subsystems. The current
-consumer needs one small bounded control store and one gate; no legacy code or
-recovery state was imported. D0/D1 and live provider guarantees remain open.
-
-### Selected initial policy: trusted management path, no rollback
-
-The native path starts with `blob maintenance inspect` (build with `make blob`).
-The operator supplies a target/API URL, Ed25519 manager PEM, independently trusted
-network root DER, exact expected Wire `blob_init` payload, reviewed uncompressed
-Wasm and expected record format. Platform Agent authenticates module-hash reads
-before and after the replicated `blob_management` update. The command compares
-the response's identity/configuration/format and reports the current attempt/gate.
-It bounds file and HTTP response sizes and the whole network operation's duration;
-an error returns no successful observation. HTTPS is required except loopback HTTP.
-That inspector adds no trust-root discovery, state-changing retry or fresh install.
-Explicit maintenance and activation commands are described below.
-TCP-error retries are disabled; upstream HTTP behavior is not an exactly-one-POST
-guarantee or a general mutation-recovery policy. No operation journal is necessary for the
-read-only service method, even though it runs through an IC update.
-
-These authenticated observations are not atomic across management changes and
-cannot prove absence of an intervening same-Wasm upgrade or snapshot restore.
-They grant no activation permission. `make test-management` exercises the actual
-binary through a local IC HTTP gateway with a separately obtained fixture root;
-it verifies signed-ingress/certificate handling locally, not mainnet or Caffeine.
-Platform 0.33.3 (Agent 0.49.3), Clap 4.6.7 and URL 2.5.8 are the selected native
-suppliers; native crypto/HTTP dependencies do not enter the standalone Wasm graph.
-
-The selected policy is a restricted controller-management path. Supported controllers
-are trusted to use it and install only reviewed state-preserving code. The standalone
-native maintenance entrypoint is implemented and locally qualified below; fresh
-provisioning and the Canic fleet-managed lifecycle remain unimplemented. Canic's
-embedded lifecycle has a separate simulator witness, not a fleet custody claim. Management stays
-outside the reusable Blob engine, with no Blob-owned continuity/recovery framework.
-
-Any future provisioning path must allow fresh installation only into a proven empty
-target with a newly admitted provider scope. For an existing Blob installation the
-supported maintenance command set excludes
-snapshot load/import, reinstall, uninstall, arbitrary stable-state replacement and
-unreviewed controller changes. Missing local history never makes an existing target
-fresh. Refusal is before dispatch, even for an allegedly pre-exposure backup; do
-not build a rollback exception protocol. Snapshot inspection/export can be separate
-read-only work, without a restore command in the supported management path.
-
-An unrestricted controller can bypass these checks or install arbitrary code.
-That is outside this guarantee. This policy prevents restore through the supported
-path; it does **not** claim an old image forcibly loaded through another tool can
-detect itself. If that stronger requirement becomes necessary, select and qualify
-a platform continuity design before supporting that controller arrangement.
-
-Snapshots restore executable and memory state; the formal load transition does
-not call the ordinary post-upgrade hook. A restored readiness flag or a check only
-in that hook cannot establish freshness. A version mismatch is also not a restore
-proof: the specification permits arbitrary version increments. See [snapshot
-load semantics](https://docs.internetcomputer.org/references/ic-interface-spec/abstract-behavior/)
-and [system API](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/).
-
-### Supported upgrade procedure
-
-1. Enter durable draining mode: refuse new grants, authority exposure and new
-   provider dispatch. Permit inspection, releases and recording original outcomes.
-   Revoke timer demand for new effects; callbacks cannot start successor calls.
-2. Stop the canister and wait for the platform's stopped state. Drain live runtime
-   callbacks; a stop failure blocks the upgrade, never triggers reinstall or a
-   forced Wasm replacement. Retained uncertain domain operations may remain.
-3. Upgrade with the reviewed same-schema artifact. Do not preserve old Rust futures
-   or callback environments across the Wasm replacement. Reopen durable state
-   synchronously in a non-effecting mode.
-4. Validate installation/format, allocation ownership and bounded durable roots,
-   limits and accounting metadata. Validate individual records at access. The
-   initial finite pilot may additionally scan its bounded records, but must measure
-   reopen cost; no unbounded history scan is part of the contract. Missing/corrupt
-   records are refusal, never a new installation or automatic repair.
-5. Start in inspection-only mode, review retained obligations and explicitly activate
-   through the supported management procedure. Restore uncertainty without retry;
-   resumption follows §7. Failed validation or unknown management continuity leaves
-   new effects disabled. Do not infer continuity from a restored local ready flag.
+An unrestricted controller can bypass this path. Snapshot load restores code
+and memory without running the ordinary post-upgrade hook. A restored ready
+flag, module hash or version cannot prove continuity. The supported maintenance
+path excludes snapshot restore, reinstall and arbitrary state replacement.
+[IC snapshot semantics](https://docs.internetcomputer.org/references/ic-interface-spec/abstract-behavior/)
 
 ### Admission while draining and reopening
 
@@ -740,211 +506,21 @@ trusted path, not a proof against controller bypass or snapshot restoration.
 
 ### Interrupted management operations
 
-The [standalone maintenance runbook](../operations/standalone-maintenance.md)
-maps this contract to the current CLI inputs, command sequence and operator
-interruption decisions. It does not qualify live deployment or schema migration.
+Each stage binds the signed request to its network, target, artifacts and
+maintenance attempt. Dispatch claims that request durably before submission.
+Advancing requires the original acknowledgment and a matching current
+observation. A stopped canister or matching module hash alone cannot establish
+which request ran. A partial claim or forgotten outcome keeps the attempt
+unresolved. A delayed activation cannot reopen a later drain.
 
-Drain custody uses `prepare-drain`, `dispatch-drain` and `observe-drain`. Preparation
-authenticates the existing installation, requires active admission and the explicitly
-supplied next attempt, then signs a two-minute `blob_update(Drain(attempt))` request.
-Host FS 0.78.0 creates one private claim directory and durably publishes an immutable
-Wire intent and exact signed CBOR packet with owner-only file permissions. The intent
-binds URL, network root-key hash, target, manager/configuration, Wasm hash, state
-format, attempt and packet hash. Private keys are never retained in the claim.
-The parent is operator-controlled with no concurrent namespace replacement. Even
-an empty directory remains claimed after interruption; no overwrite, cleanup,
-automatic repair or replacement identity is permitted. A publication error may
-leave complete files visible and is still a refusal.
+The [runbook](../operations/standalone-maintenance.md#interruption-decisions)
+owns recovery decisions. Its [installed qualification](../operations/standalone-maintenance.md#evidence-and-limits)
+covers retained references and unresolved exposure across a compatible upgrade.
 
-Observation validates both bounded files and their correspondence to the supplied
-target inputs, derives the original IC request ID from strictly decoded call
-content, and authenticates only that request's status. Decoding the packet is not
-signature authentication or replay permission. It does not submit a call or mint a
-new packet. A matching closed-attempt reply establishes the historical acknowledgment,
-not current admission; reject, pending, unknown or pruned outcomes return refusal.
-Expiry does not authorize renewal. No permanent outcome-retention guarantee is made:
-if the IC has forgotten the reply, this slice remains unresolved.
-
-Neither preparation nor observation dispatches the drain. `dispatch-drain` admits
-the trusted checkout through the shared tooling check, requiring the binary's exact
-snapshot receipt. It then loads the original packet, rejects expiry, and acquires
-a Host FS exclusive lock under the single operator-controlled custody root, scoped
-by network root-key hash and target. All supported managers must use this root;
-deleting claims, substituting its namespace or using another root is outside the
-trusted arrangement. The checkout, Makefile and inherited execution environment
-are also trusted; the admission command is not a sandbox.
-
-Under the lock, dispatch rejects any existing per-attempt claim, rechecks the host
-and active next attempt, and rechecks expiry. It durably publishes the original
-request ID in that attempt's claim before invoking Platform with the saved packet.
-Any claim entry, including an empty one, bars another submission: a new record or
-request ID cannot evade it. A crash or publication failure may strand an unsent
-request. Preserve both directories and observe the original outcome; unknown status
-is not proof that no effect occurred. No fresh signature, automatic retry or claim
-repair exists. The lock covers inspection through the submission result; it does
-not constrain controllers using other tools or promise exactly one HTTP exchange.
-
-Installed qualification runs the actual dispatcher with competing processes and a
-held target lock, checks tooling refusals before custody creation, and models a
-post-claim/pre-transmission interruption that a replacement request cannot bypass.
-A fresh CLI observes the original outcome independently of dispatch stdout. Checks
-also cover partial/existing request claims, target/packet mismatch, unchanged stable
-bytes before dispatch, and historical observation after a later drain.
-Version 0.100.4 extends the same custody owner with stop, without a parallel journal
-or transport. `prepare-stop` and `dispatch-stop` require the exact current closed
-maintenance attempt, a running platform state, the expected module hash and the
-manager among the platform controllers. Stop is addressed to the IC management
-canister and routed using the Blob target as effective canister ID. Platform owns
-the management DTOs and bounded Candid codec; the Blob host stays Wire-only.
-The saved packet's recipient, method and exact target argument distinguish stop
-from drain. The existing intent format and drain claim names stay valid; stop gets
-a separate per-attempt claim under the same target lock. The attempt is a local
-admission rule: the platform stop argument does not enforce Blob attempt identity.
-
-`observe-stop` authenticates the original request status and a replicated platform
-status call, including the expected artifact/controller binding. It needs no call
-to the stopped Blob host. It reports original acknowledgment, rejection, pending
-or unavailable outcome separately from platform running/stopping/stopped; only a
-stopped observation succeeds. This does not prove that a missing original request
-executed. Nor does it authorize restart: start requires the original stop and
-upgrade acknowledgments before dispatch. A rejection or
-timeout cannot erase the claim or cause automatic restart. Qualification checks
-controller refusal, activation/new-attempt refusal, actual stop, original-outcome
-observation and refusal after the guarded start has made the host running again.
-`prepare-upgrade`, `dispatch-upgrade` and `observe-upgrade` extend this owner with
-one ordinary upgrade. Inputs retain the old artifact and add the reviewed replacement
-Wasm and original stop record. Preparation requires that stop's authenticated
-acknowledgment, matching attempt, old module/controller binding and current stopped
-state. Dispatch repeats those checks under the target lock and additionally matches
-the stop request ID to its per-attempt dispatch claim. Unknown stop outcome refuses
-even if another request has left the platform stopped.
-
-The existing intent/packet format binds the complete `install_code` argument:
-target, exact replacement bytes, ordinary upgrade with the source pre-upgrade
-hook enabled and the target loading its existing stable cells, fixed Wire `blob_post_upgrade(())`, and no sender
-version assertion. An immutable `predecessor.id` binds the original stop. There is
-no override for installation mode, hooks or arguments. The first direct-upload
-profile bounds uncompressed replacement Wasm to 1 MiB and signed packets to 2 MiB;
-larger/chunked installations are outside this slice. Operator review establishes
-state compatibility; a valid Wasm header alone does not qualify arbitrary code.
-
-An irreversible per-attempt upgrade claim precedes transmission. A different
-request ID cannot bypass it. Observation authenticates the original request's
-successful result and the replacement module/controller binding with platform
-stopped. A matching module hash cannot resolve an unknown original result, including
-same-Wasm upgrades. Rejection preserves the claim and causes no reinstall, rollback,
-restart or fresh request. Installed qualification covers actual same-Wasm upgrade,
-independent original-outcome observation, predecessor mismatch, replacement-request
-refusal, retained state/closed admission after start, and invalid-Wasm rejection
-without fallback.
-
-`prepare-start`, `dispatch-start` and `observe-start` reuse that same owner. The
-original stop and upgrade records, old/new artifacts and exact attempt remain
-explicit inputs. Preparation and dispatch require authenticated acknowledgment of
-both predecessors and current stopped state with the replacement artifact/controller.
-The start record links the upgrade's request ID; its bounded predecessor chain is
-start → upgrade → stop. Dispatch validates both predecessor claims under the target
-lock before publishing its own per-attempt start claim. No generic workflow graph,
-new journal or automatic retry is added.
-
-A start acknowledgment is followed by authenticated running-state inspection and
-replicated Blob inspection between module-hash reads. The replacement artifact,
-installation/configuration, record format, exact maintenance attempt and closed
-admission must all match. A failure preserves the actual start exposure; it never
-stops again, starts again or activates as compensation. `observe-start` requires
-that original acknowledgment and repeats the current-state checks. Running state
-cannot establish an unknown original outcome, and an old success cannot approve
-an active or newer attempt. These are observations within the trusted serialized
-management arrangement, not snapshot-continuity proof or activation permission.
-Qualification exercises the actual start, fresh-process recovery, corrupt direct
-and transitive predecessor claims, unresolved/rejected upgrade refusal, replacement
-start refusal and later activation/drain refusal without changing stable state.
-
-`prepare-activate`, `dispatch-activate` and `observe-activate` extend the same
-custody owner with `--start-record`. Preparation and dispatch authenticate the
-original start acknowledgment and recheck the replacement host's exact currently
-drained attempt. Dispatch verifies all three predecessor claims under the target
-lock and durably claims this attempt's activation before sending the original
-Wire `Activate(attempt)` request. The service independently checks the actual
-manager and exact current attempt at execution; delayed activation of an older
-attempt refuses even if native preflight observed it before a newer drain.
-
-Activation observation requires the original reply's matching active attempt,
-then authenticated running-state, artifact/configuration/format and current active
-attempt checks. Unknown original outcome cannot borrow an active-state observation.
-A historical acknowledgment followed by a newer drain is reported as a refusal
-to confirm current admission, preserving custody without retry or compensation.
-The native path does not renew or resubmit activation, even though the service
-supports exact-attempt replay. Forgotten original outcomes remain unresolved.
-This initial path activates only after its acknowledged stop/upgrade/start chain;
-canceling a drain without upgrading is not implemented. Qualification exercises
-actual activation, fresh-process observation, missing predecessor claims, unsent
-replacement requests, historical observation after a newer drain and a delayed
-activation reaching the host. No domain state or format is added. Do not generalize
-these management claims into a provider-obligation ledger or snapshot freshness proof.
-
-The [populated native lifecycle qualification](../../qualification/ic-blob-storage-tests/tests/management/lifecycle.rs)
-retains four upload identities across drain, stop, upgrade, start and explicit
-activation. Its objects include a reserved grant, an Open object shared by two
-uploaders with one released reference, and a Closing object with unresolved
-declared exposure. All declarations, reference dispositions, owners and R/L/E
-counters are compared after drain, reopen and activation. Cross-uploader inspection
-and uploader-owned release remain refused. Historical retain cannot resurrect a
-released reference; final release and cancellation reduce live/reserved usage while
-unresolved exposure survives. Fresh admission succeeds only after activation.
-
-This fixture appends a labelled [Wasm custom section](https://webassembly.github.io/spec/core/binary/modules.html#custom-section)
-to the production artifact, producing a distinct hash while preserving executable
-code and the storage schema. The native commands keep the original artifact bound
-to predecessor custody and validate the replacement after upgrade/start/activation;
-inspection using the old artifact refuses afterward. The same-Wasm regression is
-retained separately. Neither case qualifies a schema migration, arbitrary candidate
-code or actual provider bytes. No extra production mode, crate or dependency exists.
-
-The management entrypoint must bind the target/network, current and intended Wasm
-hashes, exact upgrade arguments and selected upgrade options before dispatch. It
-retains enough original request identity to resolve a lost reply. These are
-management-operation facts, not a second Blob obligation ledger. Missing evidence
-leaves admission closed; a matching module hash alone cannot prove that a particular
-same-Wasm upgrade and its hooks ran exactly once.
-
-| Interruption | Required disposition |
-| --- | --- |
-| Drain reply lost | Inspect/recover the same attempt; do not create a new attempt as an automatic retry |
-| Stop times out or its reply is lost | Recover the original acknowledgment and observe authenticated stopped state before proceeding. Do not start the canister to make the stop error disappear |
-| Upgrade reply lost | Resolve the original request and exact target/artifact outcome; do not blindly dispatch another install or run hooks again |
-| Definitive upgrade rejection | Keep the old instance drained and inspect the failure; no reinstall, snapshot fallback or automatic reactivation |
-| Start reply lost | Recover the original acknowledgment, then verify running state, the replacement artifact/configuration/format and the matching attempt's closed admission; running alone cannot acknowledge start |
-| Activation reply lost | Observe the original request and current attempt without resubmission; a newer drain must remain closed |
-
-The first profile uses ordinary state-preserving upgrade with heap replacement
-and without skipping pre-upgrade hooks. Reject caller overrides, replacement
-installation arguments and destructive modes before dispatch. Old callbacks,
-Rust futures and heap readiness are not a persistence strategy. Downgrading code
-is not an automatic failure fallback: it needs its own reviewed state-compatible
-upgrade plan and the same stopped/reopen checks. State rollback remains forbidden.
-
-The IC [management contract](https://docs.internetcomputer.org/references/ic-interface-spec/management-canister/)
-specifies that a timed-out stop can leave a canister stopping and later stopped;
-starting during that interval aborts pending stop calls. It also defines upgrade
-options and atomic rejection of `install_code`. A missing response is not that
-definitive rejection. The conservative interruption rules above are this product's
-selected policy, not additional guarantees supplied by a module hash or timeout.
-
-The [interface specification](https://docs.internetcomputer.org/references/ic-interface-spec/)
-describes stopped canisters as having no outstanding responses. The [management
-specification](https://docs.internetcomputer.org/references/ic-interface-spec/management-canister/)
-advises stopping before upgrades when new code cannot interpret old callbacks.
-Select bounded waits for the initial third-party calls where the provider supports
-the required semantics. Unbounded waits can prevent clean stop/upgrade; a required
-unbounded call is a D0 lifecycle incompatibility to resolve, not a hidden default.
-Unknown bounded-wait outcomes stay uncertain; attached cycles need their own loss
-accounting if a paid call is later admitted. See [call safety](https://docs.internetcomputer.org/guides/security/inter-canister-calls/)
-and [message execution](https://docs.internetcomputer.org/references/message-execution-properties/).
-
-Version persistence deliberately. Same-schema upgrade evidence does not establish
-arbitrary migration. Later changes need an explicit disposition for retained state
-and effects. No legacy bytes or obligations are reinterpreted or cleared.
+For an effect-capable host, outstanding runtime callbacks must drain before
+replacement. A required unbounded provider wait is an open lifecycle decision.
+A bounded wait can still leave an uncertain outcome and attached-cycle exposure.
+[IC management contract](https://docs.internetcomputer.org/references/ic-interface-spec/management-canister/)
 
 ## 9. Delivery and acceptance
 
@@ -956,46 +532,17 @@ and effects. No legacy bytes or obligations are reinterpreted or cleared.
 | D3: Canic composition | Canic-owned adapter and runnable application | Same journey and permissions, one memory/lifecycle owner, preserved application and Blob state on upgrade; independent standalone path still works |
 | D4: sustained-use claim | Measured capacity, maintenance and operator procedures | Workload-sized instruction/memory/cycle evidence, history retention, deletion/billing guarantees or explicit unsupported claims, supported upgrades and complete operational disposition |
 
-These are acceptance gates, not authorization for deployment or paid effects.
-Local models and substitutes prove local behavior; they cannot close provider
-guarantees. A successful provider sample does not establish future retention.
-Local evidence covers installed caller rules, bounded domain state, maintenance
-custody and reopening. The 0.100.9 qualification issuer now joins original proof
-recovery, durable transfer claims, six-chunk upload/read and the real application's
-catalog, including corruption and cancellation. The HTTP peer is an owned fixture;
-0.100.12 also exercises Chromium readback across stopped/drained application and
-callback-host upgrades, preserving state and cancellation. The standalone product
-still exports no provider issuer. **D1 is not declared
-complete:** the selected D0 contract and a qualified production arrangement remain
-open. Local recovery and lifecycle evidence cannot establish provider proof
-acceptance, retention or charge closure.
-Do not add speculative management machinery to stand in for that provider evidence.
-
-Current progress is by accepted capability, not a percentage of code written:
-
-| Gate | Current disposition | Next evidence needed |
-| --- | --- | --- |
-| D0 | Open; published Rust recipe/current ABI, funded payer and owner-origin refusal witnessed | Supported account arrangement, callback/object scope, enforced bounds, authority recovery/lifetime and charge closure |
-| D1 | Local policy, durable host/application, maintenance and owned-client upload/read/catalog composition witnessed | Selected D0 contract and qualified production host/client arrangement; local peers do not establish provider semantics |
-| D2 | Payer/owner funding and probe installation retained; one owner call refused, relationship removed, missing-tree GET observed; no positive upload | Storage-owned retained-image transition and qualified host/account admission before any live upload |
-| D3 | Partial: Canic-owned adapter and embedded catalog have installed local composition evidence; immutable source pin implemented and standalone independence preserved | Requalify current supplier adoption; [fleet initialization/maintenance](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#fleet-integration-handoff--2026-11-16); integrated provider journey |
-| D4 | Not claimed; finite history and small-store limits remain explicit | Representative workload measurements and a qualified retention/compaction and operating policy |
+The [current handoff](../status/current.md) records progress against these gates.
+The standalone, client and catalog witnesses use local peers. Their results
+establish caller, custody and recovery behavior within those fixtures. Provider
+enforcement, retention and charge closure require provider evidence.
 
 The [standalone capacity measurements](standalone-capacity.md) qualify the existing
 64-slot history profile for distinct objects, shared uses and reservations, including
 cleanup and ordinary upgrade. They record platform execution-cycle charges and
 allocated memory, not raw instruction counts or a sustained-use/D4 claim.
 
-The next provider-facing implementation requires the new D0 evidence above.
-Further local scaffolding or repeated searches of unchanged sources cannot supply
-it. Provider-call authorization remains in force, while outreach remains declined;
-neither changes the missing-contract boundary. Latest delivery and focused results
-are recorded in the [handoff](../status/current.md).
-The maintainer selected the `0.100` rewrite line, starting with the `0.100.0`
-GitHub checkpoint. Product versions inherit from the root workspace; qualification
-package versions remain independent, with both lockfiles updated for product changes.
-Registry publication was authorized on 2026-11-16, starting at `0.101.0`; this
-selection supplies no migration for legacy installations.
+Product releases follow the [release procedure](../operations/releases.md).
 
 Use owner-local behavioral tests for accounting, authority and state transitions.
 Add an installed canister qualification package only when it tests real behavior.
@@ -1039,39 +586,10 @@ post-restore fencing would require a different, separately qualified design.
 
 ## 10. Keeping the rewrite understandable
 
-Before subsystem implementation, inspect the relevant legacy implementation,
-regressions and history and evaluate what is worth keeping. Prefer sound
-first-party code, algorithms and established failure handling when they fit the
-new contract; a fresh rewrite does not require solving everything again. Record
-the source revision and a brief keep/adapt/replace/omit decision with its reason
-in the owning change or design. Reuse is selective and requalified; legacy
-architecture, dependencies and provider/recovery custody are not imported by
-association. The standing [legacy research instructions](../../AGENTS.md#learn-from-the-predecessor-before-subsystem-work)
-own this workflow.
-
-The main control on size is excluding responsibilities, not setting a line quota.
-Every new persistent record, abstraction, background job or package should answer:
-which consumer action needs it, what failure it prevents, who owns it, and why the
-existing operation cannot do the job more simply. Keep that explanation beside
-the owning design or change; do not build a second tracking system.
-
-Use one authority check, transition and accounting owner per operation. Hosts
-project results. Do not reproduce provider SDK transfer code, shared codecs,
-allocation governance, Canic deployment logic or application asset transactions.
-Keep independent validation at actual external, corruption and recovery boundaries.
-
-When a contract changes, replace its old description and retire superseded paths
-in the same coherent change. This document should describe the selected design;
-it should not accumulate every experiment and version-specific workaround.
-
-After **every successful push**, perform the scoped [architecture check](../../AGENTS.md#post-push-review-focus)
-before delivery handoff. Inspect what remains around the changed owners as well
-as what was added: duplicate decisions, unused layers, speculative configuration
-and superseded paths must not quietly accumulate. Explain justified retention
-and material code/dependency growth, and report findings with concrete next
-actions. Use existing reports and a short handoff, not new maintenance machinery.
-Maintainability is a continuing acceptance criterion; returning to an opaque
-100,000-line implementation would defeat the purpose of the rewrite.
+Keep one owner for each authority check, transition and accounting decision.
+Record the consumer need and failure case for new durable state or background
+work. Follow the [legacy research instructions](../../AGENTS.md#learn-from-the-predecessor-before-subsystem-work)
+and [post-push review](../../AGENTS.md#post-push-review-focus).
 
 ## 11. Decisions still needed
 
@@ -1080,12 +598,12 @@ Maintainability is a continuing acceptance criterion; returning to an opaque
 | Concrete consumer and asset | One small public-asset application, two authenticated users | D0 closure |
 | Independent provider support | Complete §2's provider table for an authorized Rust host; no assumption from generated apps or old trials | First D0 gate, before API/persistence freeze |
 | Provider deletion scope | Exclusive scope, immutable binding, one owner per actual object as selected in §5 | D0 identity freeze |
-| Client experience | Browser SDK example first; native tooling only for a demonstrated operator need | D1 transfer implementation |
+| Client experience | Owned browser transfer client is implemented; qualify the production integration | D1 transfer implementation |
 | Funding custody | Operator-provisioned account; establish actual upload/storage/download liability and cutoff, no automatic top-ups | D0 contract, D2 verification and any paid operation |
 | Catalog publication | Offline example requires verified reads; select the production application's trusted publication policy and await-safe cleanup | Integrated D1 application |
 | Supported file sizes and churn | Values derived from representative assets and measured budgets | D1 configuration, then D4 sizing |
 | Authority lifetime and closure | Qualify recovery, no-recreation rule, deletion and charge evidence; retain Closing otherwise | D0 protocol, D2 verification |
-| Lifecycle entrypoint | Native maintenance is locally qualified; fresh provisioning, provider-call draining and Canic integration remain open | Effect-capable D1/D2 deployment and D3 composition |
+| Lifecycle entrypoint | Guarded install and maintenance are locally qualified; production provisioning, provider-call draining and fleet integration remain open | Effect-capable D1/D2 deployment and D3 composition |
 | Sustained history | Retain finite pilot history; choose permanent stale-request refusal before any compaction | D4, before eviction |
 
 These choices can change the proposal. They are not excuses to fill in gaps with
@@ -1109,8 +627,8 @@ Historical passing tests and live trials are not qualification of this rewrite.
 
 The [local owner](../../crates/ic-blob-storage/src/local/mod.rs) composes manifest
 admission, grants, the existing reference owner and reserved/live/unresolved
-**declared-byte** accounting. The installed Service in §8 persists this same policy
-owner; there is no second durable policy engine. The heap model alone must not
+**declared-byte** accounting. The installed Service persists this policy under the
+[stable storage contract](stable-storage.md); there is no second durable policy engine. The heap model alone must not
 back real uploads. Hosts supply captured callers and time, never client-selected
 identity fields. One installation has one immutable application authority.
 
@@ -1146,8 +664,8 @@ settlement. Neither projection adds a persistent index, flag or mutation authori
 Admission checks R + L and R + E and reserves lifetime record slots. Registration
 transfers R into L/E; attachment counts no additional copy; final release removes L
 only. Occupied slots derive from the maps. Ordinary domain errors precede mutation;
-the durable wrapper's subsequent write/encoding failures trap under §8's rollback
-rules. Cleanup updates admitted records without requiring additional receipt slots.
+a later persistence or reply-encoding failure must trap so the IC rolls back
+the whole synchronous message. Cleanup updates admitted records without requiring additional receipt slots.
 
 ### References, integrity and application example
 

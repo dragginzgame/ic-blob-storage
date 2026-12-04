@@ -42,7 +42,7 @@ postcard = { version = "1.2.0", default-features = false }
 serde_json = "1.0.154"
 
 # Tests and tooling
-toko-tooling = "=0.47.5"
+toko-tooling = "=0.47.7"
 
 [workspace.lints.cargo]
 unused_dependencies = "deny"
