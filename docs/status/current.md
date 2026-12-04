@@ -1,9 +1,12 @@
 # Current status — 2026-12-04
 
-**0.118.3 is published** for all five product crates.
-[Release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.118.3) ·
-[Release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/47184477067) ·
-[Registry and validation evidence](https://github.com/dragginzgame/ic-blob-storage/blob/0fcf45b52df9ca8af44a31df5e27f0b5f1979bb4/docs/status/current.md#delivery-and-active-work)
+**0.118.4 is published** for all five product crates. All 17 release stages
+passed. The five downloaded archives matched their crates.io index checksums
+and the locally packaged bytes. Evidence is in
+`target/01184-release/registry-verified.json`, `target/publication/provenance-01184/`
+and `target/validation/blob.uwBsiW/proof.json`.
+[Release tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.118.4) ·
+[Release CI](https://github.com/dragginzgame/ic-blob-storage/actions/runs/47324205318)
 
 ## Next action — Toko staging project
 
