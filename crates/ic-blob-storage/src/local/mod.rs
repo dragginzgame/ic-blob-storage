@@ -30,7 +30,7 @@ use ic_platform_types::Principal;
 
 use crate::{
     caffeine::{Header, check_manifest},
-    references::{ObjectReferences, ReferenceError, ReferenceId, ReferenceState, RetentionState},
+    references::{ObjectReferences, ReferenceId, ReferenceState, RetentionState},
 };
 
 struct Upload {
@@ -42,6 +42,18 @@ struct Object {
     // Permanent root-to-lifetime binding. Its upload owns declaration and disposition.
     upload: UploadId,
     references: Option<ObjectReferences>,
+}
+
+impl UploadState {
+    fn registration_error(self) -> Error {
+        match self {
+            Self::Reserved => Error::ObjectReserved,
+            Self::Cancelled | Self::Expired => Error::RootRetired,
+            Self::Registered | Self::Attached => {
+                unreachable!("invalid root owner without references")
+            }
+        }
+    }
 }
 
 /// Bounded local rehearsal of the service rules, with no provider effects.
@@ -129,14 +141,18 @@ impl LocalModel {
             self.limits.manifest,
         )
         .map_err(Error::Manifest)?;
-        let state = if let Some(object) = self.objects.get(&request.root) {
-            if self.uploads[&object.upload].view.request.bytes != request.bytes {
+        let state = if let Some(object) = self.objects.get_mut(&request.root) {
+            let original = &self.uploads[&object.upload].view;
+            if original.request.bytes != request.bytes {
                 return Err(Error::Conflict);
             }
-            let references = self.registered(request.root)?;
-            if references.retention_state() == RetentionState::Closing {
-                return Err(Error::Reference(ReferenceError::Closing));
-            }
+            let references = object
+                .references
+                .as_mut()
+                .ok_or_else(|| original.state.registration_error())?;
+            references
+                .retain(request.first_reference)
+                .map_err(Error::Reference)?;
             UploadState::Attached
         } else {
             if request.bytes
@@ -146,20 +162,6 @@ impl LocalModel {
             {
                 return Err(Error::Capacity);
             }
-            UploadState::Reserved
-        };
-        // All fallible checks precede writes. The global reference budget also
-        // bounds each object's slots, so retain cannot exceed its local budget.
-        if state == UploadState::Attached {
-            self.objects
-                .get_mut(&request.root)
-                .unwrap()
-                .references
-                .as_mut()
-                .unwrap()
-                .retain(request.first_reference)
-                .map_err(Error::Reference)?;
-        } else {
             self.objects.insert(
                 request.root,
                 Object {
@@ -168,7 +170,8 @@ impl LocalModel {
                 },
             );
             self.reserved_bytes += request.bytes;
-        }
+            UploadState::Reserved
+        };
         let view = UploadView { request, state };
         self.uploads.insert(
             request.id,
@@ -462,12 +465,10 @@ impl LocalModel {
     fn registered(&self, root: Root) -> Result<&ObjectReferences, Error> {
         let object = self.objects.get(&root).ok_or(Error::UnknownObject)?;
 
-        match self.uploads[&object.upload].view.state {
-            UploadState::Reserved => Err(Error::ObjectReserved),
-            UploadState::Cancelled | UploadState::Expired => Err(Error::RootRetired),
-            UploadState::Registered => Ok(object.references.as_ref().unwrap()),
-            UploadState::Attached => unreachable!("an attachment cannot own the root"),
-        }
+        object
+            .references
+            .as_ref()
+            .ok_or_else(|| self.uploads[&object.upload].view.state.registration_error())
     }
 
     fn reference_status(&self, id: ReferenceId, root: Root) -> ReferenceStatus {

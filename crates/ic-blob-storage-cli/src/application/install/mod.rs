@@ -182,6 +182,17 @@ impl Input {
 }
 
 impl Selection {
+    fn client(&self, network: &Network) -> Result<crate::network::Client, String> {
+        // Recheck the root and signer from the files used to construct this client.
+        let client = network.client()?;
+        if client.principal() != self.binding.controller
+            || <[u8; 32]>::from(Sha256::digest(&client.root)) != self.binding.root_hash
+        {
+            return Err("signer or trusted root differs from the selected installation".into());
+        }
+        Ok(client)
+    }
+
     fn report(&self, signed: &PreparedUpdate) -> Result<String, String> {
         Ok(format!(
             "Offline signed installation\nRole: {:?}\nTarget: {}\nApplication: {}\nBlob: {}\nController: {}\nEndpoint: {:?}\nRoot subnet: {}\nRoot key SHA-256: {}\nMode: install\nWasm SHA-256: {}\nBlob init SHA-256: {}\nApp init SHA-256: {}\n{}\nRequest ID: {}\nExpiry (Unix nanoseconds): {}\nExpired: {}\nRecord: {:?}\n\nExact signature and input bindings checked. This command submits nothing and does not establish prior execution or installed state. Root, endpoint and routing are local bindings, not signed ingress fields. Expiry never renews; preserve the original claim. No target freshness, controller authority, artifact suitability or provider acceptance is established.",
@@ -207,19 +218,14 @@ impl Selection {
 
 pub(super) fn prepare(input: &Input) -> Result<String, String> {
     let selected = input.selection()?;
-    let client = input.network.client()?;
-    // Recheck trust if a root file changed between reads, before signing/publishing.
-    if client.principal() != input.controller
-        || <[u8; 32]>::from(Sha256::digest(&client.root)) != selected.binding.root_hash
-    {
-        return Err("signer or trusted root differs from the selected installation".into());
-    }
+    let client = selected.client(&input.network)?;
     let signed = client.prepare(
         Principal::management_canister(),
         selected.target,
         "install_code",
         &selected.argument,
     )?;
+    let report = selected.report(&signed)?;
     let intent = Intent {
         format: INTENT_PREFIX,
         packet_hash: Sha256::digest(signed.envelope_bytes()).into(),
@@ -227,11 +233,6 @@ pub(super) fn prepare(input: &Input) -> Result<String, String> {
     };
     let bytes = ic_blob_storage::storage_codec::encode(&intent, INTENT_LIMITS)
         .map_err(|error| format!("cannot encode installation intent: {error:?}"))?;
-    let selected = Selection {
-        binding: intent.binding,
-        ..selected
-    };
-    let report = selected.report(&signed)?;
     files::directory(
         selected
             .directory

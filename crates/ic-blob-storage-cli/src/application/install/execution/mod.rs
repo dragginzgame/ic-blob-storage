@@ -3,12 +3,11 @@
 #[cfg(test)]
 mod tests;
 
-use super::{Input, Selection, load};
+use super::{Input, load};
 use crate::{files, management, network, overview::hex};
 use clap::Args;
-use ic_host_fs::{Access, Directory, FilePolicy};
+use ic_host_fs::Directory;
 use ic_platform::native::{Dispatch, RequestObservation, RequestStatus};
-use sha2::{Digest, Sha256};
 use std::{path::PathBuf, time::Duration};
 
 const CLAIM: &str = "dispatch.claim";
@@ -25,38 +24,6 @@ pub(crate) struct DispatchInput {
     /// Confirm retained creation records identify this target as newly created and never used.
     #[arg(long, required = true)]
     confirm_fresh_target: bool,
-}
-
-fn client(input: &Input, selected: &Selection) -> Result<network::Client, String> {
-    let client = input.network.client()?;
-    if client.principal() != selected.binding.controller
-        || <[u8; 32]>::from(Sha256::digest(&client.root)) != selected.binding.root_hash
-    {
-        return Err("installation controller or root differs from original custody".into());
-    }
-
-    Ok(client)
-}
-
-fn present(held: &Directory, name: &str) -> Result<bool, String> {
-    held.open_file(
-        name.as_ref(),
-        Access::Read,
-        FilePolicy {
-            forbidden: 0,
-            single_link: false,
-        },
-    )
-    .map(|file| file.is_some())
-    .map_err(|_| "cannot inspect installation custody".into())
-}
-
-fn unexpired(expiry: u64) -> Result<(), String> {
-    if expiry <= network::now()? {
-        return Err("original installation expired; preserve custody, never renew".into());
-    }
-
-    Ok(())
 }
 
 fn retain(held: &Directory, observed: &RequestObservation) -> Result<(), String> {
@@ -101,18 +68,18 @@ pub(crate) async fn dispatch(input: DispatchInput) -> Result<String, String> {
     }
     let selected = input.input.selection()?;
     let (held, original) = load(&input.input, &selected)?;
-    if present(&held, CLAIM)? || present(&held, OUTCOME)? {
+    if files::present(&held, CLAIM)? || files::present(&held, OUTCOME)? {
         return Err(
             "installation dispatch already claimed; observe the original, never resubmit".into(),
         );
     }
-    unexpired(original.expiry())?;
-    let client = client(&input.input, &selected)?;
+    network::require_unexpired(original.expiry())?;
+    let client = selected.client(&input.input.network)?;
 
     tokio::time::timeout(Duration::from_secs(30), async {
         management::admit_tooling(&input.checkout).await?;
         super::super::targets::admit_fresh(&client, selected.target).await?;
-        unexpired(original.expiry())?;
+        network::require_unexpired(original.expiry())?;
         // Atomic cross-process arbitration before exposure. Crashes, timeouts and
         // publication failures keep the claim; absence of a reply never permits retry.
         files::publish(&held, CLAIM.as_ref(), original.request_id())?;
@@ -135,10 +102,10 @@ pub(crate) async fn observe(input: &Input) -> Result<String, String> {
     if files::read_at(&held, CLAIM.as_ref(), 32)?.as_slice() != original.request_id() {
         return Err("installation dispatch claim does not match the original request".into());
     }
-    let client = client(input, &selected)?;
+    let client = selected.client(&input.network)?;
 
     tokio::time::timeout(Duration::from_secs(30), async {
-        let observed = if present(&held, OUTCOME)? {
+        let observed = if files::present(&held, OUTCOME)? {
             let certificate = files::read_at(&held, OUTCOME.as_ref(), network::MESSAGE_BYTES)?;
             client.transport.authenticate_request(&original, &certificate, network::policy(true)?)
                 .map_err(|_| "retained installation outcome authentication failed")?

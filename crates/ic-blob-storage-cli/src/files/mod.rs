@@ -66,16 +66,28 @@ pub(crate) fn claim(path: &Path) -> Result<Directory, String> {
         .map_err(|e| e.to_string())
 }
 
+fn open_input(
+    parent: &Directory,
+    name: &OsStr,
+) -> Result<Option<std::fs::File>, ic_host_fs::Error> {
+    parent.open_file(
+        name,
+        Access::Read,
+        FilePolicy {
+            forbidden: 0,
+            single_link: false,
+        },
+    )
+}
+
+pub(crate) fn present(parent: &Directory, name: &str) -> Result<bool, String> {
+    open_input(parent, name.as_ref())
+        .map(|file| file.is_some())
+        .map_err(|error| format!("cannot inspect custody entry {name}: {error}"))
+}
+
 pub(crate) fn read_at(parent: &Directory, name: &OsStr, limit: usize) -> Result<Vec<u8>, String> {
-    let file = parent
-        .open_file(
-            name,
-            Access::Read,
-            FilePolicy {
-                forbidden: 0,
-                single_link: false,
-            },
-        )
+    let file = open_input(parent, name)
         .map_err(|e| e.to_string())?
         .ok_or("missing file")?;
     let (bytes, _) =
@@ -92,15 +104,7 @@ pub(crate) fn read_at(parent: &Directory, name: &OsStr, limit: usize) -> Result<
 pub(crate) fn publish(parent: &Directory, name: &OsStr, bytes: &[u8]) -> Result<(), String> {
     // Refuse known occupied destinations without creating more recovery evidence.
     // CreateNew at commit still arbitrates a competing publisher after this check.
-    if parent
-        .open_file(
-            name,
-            Access::Read,
-            FilePolicy {
-                forbidden: 0,
-                single_link: false,
-            },
-        )
+    if open_input(parent, name)
         .map_err(|e| format!("cannot admit publication destination; preserve custody: {e}"))?
         .is_some()
     {

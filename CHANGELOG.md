@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.118.6] - Unreleased
+
+- CLI timeouts preserve uncertainty about dispatch. Maintenance commands share stage inputs across preparation, dispatch and observation.
+- Simplify upload admission and browser reads while preserving root identity, declared-byte accounting and read deadlines.
+- Use the same installed-suite artifact requirements for local and release checks, and exercise management custody in explicit phases.
+- Centralize draft ownership checks, signed-request expiry, certificate request validation, custody-file inspection and installation signer checks. Browser proof and transfer paths share bounded byte snapshots and SHA-256 formatting.
+
 ## [0.118.5] - 2026-12-05
 
 ### 🔧 Tooling

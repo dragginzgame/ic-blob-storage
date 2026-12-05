@@ -3,7 +3,7 @@
 use super::{CERTIFICATE_LIMIT, admit_reply, custody, root};
 use crate::files;
 use clap::Args;
-use ic_platform::native::{PreparedUpdate, RequestStatus};
+use ic_platform::native::RequestStatus;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
@@ -62,8 +62,8 @@ struct Claim<'a> {
 pub(crate) fn claim(input: &Input) -> Result<String, String> {
     let target = &input.original.target;
     let agent = target.client()?;
-    let (held, packet, id) = custody::load(&input.original, &agent)?;
-    if files::read_at(&held, "dispatch.claim".as_ref(), 32)? != id.to_vec() {
+    let (held, original) = custody::load(&input.original, &agent)?;
+    if files::read_at(&held, "dispatch.claim".as_ref(), 32)? != original.request_id() {
         return Err("original dispatch custody is incomplete; preserve it".into());
     }
     let bytes = crate::read(&input.certificate, CERTIFICATE_LIMIT)?;
@@ -71,8 +71,6 @@ pub(crate) fn claim(input: &Input) -> Result<String, String> {
     if format!("sha256:{}", crate::overview::hex(&hash)) != input.certificate_sha256 {
         return Err("certificate differs from the client's transfer plan".into());
     }
-    let original = PreparedUpdate::from_bytes(&packet, target.canister, super::PACKET_LIMIT)
-        .map_err(|_| "invalid retained signed request")?;
     let observed = agent
         .transport
         .authenticate_request(&original, &bytes, crate::network::policy(true)?)
@@ -84,7 +82,7 @@ pub(crate) fn claim(input: &Input) -> Result<String, String> {
     let intent = ic_blob_storage::storage_codec::encode(
         &Claim {
             format: CLAIM_PREFIX,
-            original_request: id.as_ref(),
+            original_request: original.request_id(),
             gateway: &input.gateway,
             project: &input.project,
             bucket: &input.bucket,
@@ -109,6 +107,6 @@ pub(crate) fn claim(input: &Input) -> Result<String, String> {
 
     Ok(format!(
         "Transfer claim retained for original request={}; no network call made.\nThis authenticates historical proof, not current application permission or provider acceptance.",
-        crate::overview::hex(&id)
+        crate::overview::hex(original.request_id())
     ))
 }

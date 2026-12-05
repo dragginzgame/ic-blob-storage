@@ -4,18 +4,12 @@ use super::{METHOD, PACKET_LIMIT, Target, original};
 use crate::{files, network::Client, overview::hex};
 use clap::Args;
 use ic_host_fs::Directory;
-use ic_platform::{
-    ingress::{Content, decode_envelope},
-    native::{Dispatch as NativeDispatch, PreparedUpdate, RequestStatus},
-};
+use ic_platform::native::{Dispatch as NativeDispatch, PreparedUpdate, RequestStatus};
 use ic_platform_protocol::caffeine as c;
 use ic_platform_types::Principal;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{
-    path::PathBuf,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::path::PathBuf;
 
 const LIMITS: usize = 8192;
 const INTENT_PREFIX: [u8; 17] = *b"blob-certificate\x01";
@@ -96,10 +90,7 @@ pub(crate) fn prepare(input: &Input) -> Result<String, String> {
     ))
 }
 
-pub(super) fn load(
-    input: &Input,
-    agent: &Client,
-) -> Result<(Directory, Vec<u8>, [u8; 32]), String> {
+pub(super) fn load(input: &Input, agent: &Client) -> Result<(Directory, PreparedUpdate), String> {
     let target = &input.target;
     let directory = input.directory(agent);
     let held = files::directory(&directory, false)?;
@@ -119,36 +110,21 @@ pub(super) fn load(
     {
         return Err("certificate custody does not match original bindings and packet".into());
     }
-    let id = original(&packet, target.uploader, target.canister, &target.root)?;
+    let signed = original(&packet, target.uploader, target.canister, &target.root)?;
 
-    Ok((held, packet, id))
+    Ok((held, signed))
 }
 
 pub(crate) async fn dispatch(input: Dispatch) -> Result<String, String> {
     let agent = input.input.target.client()?;
     let target = &input.input.target;
-    let (held, packet, id) = load(&input.input, &agent)?;
-    let Content::Call { ingress_expiry, .. } = decode_envelope(&packet, PACKET_LIMIT)
-        .map_err(|_| "invalid retained request")?
-        .value
-        .content
-    else {
-        return Err("retained request is not a call".into());
-    };
+    let (held, prepared) = load(&input.input, &agent)?;
     crate::management::admit_tooling(&input.checkout).await?;
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| "invalid local clock")?
-        .as_nanos();
-    if u128::from(ingress_expiry) <= now {
-        return Err("original request expired; preserve custody, never renew or reprepare".into());
-    }
+    crate::network::require_unexpired(prepared.expiry())?;
     // CreateNew is the cross-process arbitration point. Even an empty/partial
     // marker bars another invocation; no outcome can remove this claim.
-    files::publish(&held, "dispatch.claim".as_ref(), &id)?;
+    files::publish(&held, "dispatch.claim".as_ref(), prepared.request_id())?;
     // One HTTP attempt with exact retained bytes; any uncertainty keeps the claim.
-    let prepared = PreparedUpdate::from_bytes(&packet, target.canister, PACKET_LIMIT)
-        .map_err(|_| "invalid original signed request")?;
     let result = agent.transport.dispatch(&prepared, crate::network::policy(false)?).await
         .map_err(|_| "certificate dispatch outcome uncertain; preserve custody and recover the original request, never resubmit")?;
     match result {
@@ -175,6 +151,6 @@ pub(crate) async fn dispatch(input: Dispatch) -> Result<String, String> {
 
     Ok(format!(
         "Original request={} dispatched; preserve custody and use blob certificate recover.\nNo provider acceptance or availability is established.",
-        hex(&id)
+        hex(prepared.request_id())
     ))
 }

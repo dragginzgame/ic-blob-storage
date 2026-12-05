@@ -90,7 +90,7 @@ fn original(
     uploader: Principal,
     canister: Principal,
     root: &str,
-) -> Result<[u8; 32], String> {
+) -> Result<PreparedUpdate, String> {
     let content = decode_envelope(packet, PACKET_LIMIT)
         .map_err(|_| "invalid retained ingress content")?
         .value
@@ -117,11 +117,10 @@ fn original(
         return Err("retained request does not match uploader, issuer, method and root".into());
     }
 
-    // Content inspection is not signature verification. Certified request_status
-    // establishes the outcome. Expired original ingress remains inspectable.
-    content
-        .request_id()
-        .map_err(|_| "cannot derive original request ID".into())
+    // Bind the original signature as well as the method and arguments above.
+    // Expired ingress can still be used to authenticate its historical outcome.
+    PreparedUpdate::from_bytes(packet, canister, PACKET_LIMIT)
+        .map_err(|_| "invalid retained signed request".into())
 }
 
 fn admit_reply(bytes: &[u8], root: &str) -> Result<(), String> {
@@ -137,14 +136,12 @@ fn admit_reply(bytes: &[u8], root: &str) -> Result<(), String> {
 pub(crate) async fn run(input: Input) -> Result<String, String> {
     let agent = input.target.client()?;
     let packet = crate::read(&input.request, PACKET_LIMIT)?;
-    let id = original(
+    let original = original(
         &packet,
         input.target.uploader,
         input.target.canister,
         &input.target.root,
     )?;
-    let original = PreparedUpdate::from_bytes(&packet, input.target.canister, PACKET_LIMIT)
-        .map_err(|_| "invalid retained signed request")?;
     let observation = agent.observe(&original).await?;
     let RequestStatus::Replied(reply) = observation.status() else {
         return Err("original request has no certified reply; never resubmit".into());
@@ -161,7 +158,7 @@ pub(crate) async fn run(input: Input) -> Result<String, String> {
 
     Ok(format!(
         "Recovered certified historical reply: request={} root={}\nCertificate saved; provider acceptance and current availability are not established.",
-        crate::overview::hex(&id),
+        crate::overview::hex(original.request_id()),
         input.target.root
     ))
 }

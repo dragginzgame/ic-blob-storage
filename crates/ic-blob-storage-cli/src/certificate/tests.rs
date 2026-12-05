@@ -60,8 +60,8 @@ fn offline_preparation_keeps_one_root_claim() {
         .join("ab".repeat(32));
     let packet = std::fs::read(claim.join("request.cbor")).unwrap();
     let agent = input.target.client().unwrap();
-    let (_, original, _) = custody::load(&input, &agent).unwrap();
-    assert_eq!(original, packet);
+    let (_, original) = custody::load(&input, &agent).unwrap();
+    assert_eq!(original.envelope_bytes(), packet);
     let intent_path = claim.join("intent.wire");
     let intent = std::fs::read(&intent_path).unwrap();
     let previous = [&[3], intent.strip_prefix(b"blob-certificate\x01").unwrap()].concat();
@@ -103,8 +103,10 @@ fn original_request_binding_and_expired_history() {
         )
         .unwrap();
     assert_eq!(
-        original(signed.envelope_bytes(), sender, target, &root).unwrap(),
-        *signed.request_id()
+        original(signed.envelope_bytes(), sender, target, &root)
+            .unwrap()
+            .request_id(),
+        signed.request_id()
     );
     // Admission covers the original authentication envelope too. Never repair
     // malformed custody merely because its content still has the expected ID.
@@ -127,9 +129,20 @@ fn original_request_binding_and_expired_history() {
             "invalid retained ingress content"
         );
     }
+    let mut tampered = signed.envelope_bytes().to_vec();
+    let signature = decode_envelope(&tampered, PACKET_LIMIT)
+        .unwrap()
+        .value
+        .sender_sig
+        .unwrap();
+    let offset = tampered
+        .windows(signature.len())
+        .position(|bytes| bytes == signature)
+        .unwrap();
+    tampered[offset] ^= 1;
     assert_eq!(
-        original(signed.envelope_bytes(), sender, target, &root).unwrap(),
-        *signed.request_id()
+        original(&tampered, sender, target, &root).unwrap_err(),
+        "invalid retained signed request"
     );
     for (uploader, issuer, expected) in [
         (other, target, root.clone()),

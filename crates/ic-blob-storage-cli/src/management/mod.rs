@@ -18,11 +18,7 @@ use ic_platform::{
 use ic_platform_types::Principal;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{
-    path::Path,
-    process::Stdio,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::{path::Path, process::Stdio};
 
 const LIMITS: usize = 16 * 1024;
 const INTENT_PREFIX: [u8; 16] = *b"blob-management\x01";
@@ -450,18 +446,6 @@ pub(super) async fn admit_tooling(checkout: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn unexpired(expires_at: u64) -> Result<(), String> {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| "invalid local clock")?
-        .as_nanos();
-    if u128::from(expires_at) <= now {
-        return Err("original request expired; no renewal authorized".into());
-    }
-
-    Ok(())
-}
-
 pub(super) async fn dispatch(
     context: &Context,
     directory: &Path,
@@ -469,7 +453,7 @@ pub(super) async fn dispatch(
     operation: Operation<'_>,
 ) -> Result<String, String> {
     let original = load(context, directory, operation)?;
-    unexpired(original.expires_at)?;
+    crate::network::require_unexpired(original.expires_at)?;
     let network = hex(&context.root_hash);
     let target_directory = custody.join(network).join(context.canister.to_text());
     let held =
@@ -486,25 +470,14 @@ pub(super) async fn dispatch(
         .map_err(|_| "target management is already locked or lock custody invalid")?;
     let marker = operation.marker(original.attempt);
     // Presence of any entry (even partial or corrupt) conservatively bars dispatch.
-    if held
-        .open_file(
-            marker.as_ref(),
-            ic_host_fs::Access::Read,
-            FilePolicy {
-                forbidden: 0,
-                single_link: false,
-            },
-        )
-        .map_err(|_| "cannot inspect dispatch claim")?
-        .is_some()
-    {
+    if files::present(&held, &marker)? {
         return Err(
             "dispatch already claimed; observe the original request, never resubmit".into(),
         );
     }
     operation.admit_custody(context, original.attempt, &held)?;
     operation.admit(context, original.attempt).await?;
-    unexpired(original.expires_at)?;
+    crate::network::require_unexpired(original.expires_at)?;
     // This is an irreversible local exposure boundary, not proof of transmission.
     // A crash or sync failure may strand a safe unsent request; never delete/retry it.
     files::publish(&held, marker.as_ref(), &original.id).map_err(|error| {

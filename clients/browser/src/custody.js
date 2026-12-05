@@ -1,6 +1,7 @@
 // One installation per trusted browser origin/profile. Never evict or auto-reset.
 import { providerBinding } from "./binding.js";
-import { authenticateCertificate, sha256 } from "./certificate.js";
+import { copyBytes, sha256 } from "./bytes.js";
+import { authenticateCertificate } from "./certificate.js";
 import { parseCanonicalPrincipal } from "@tokostudios/ic-platform/principal";
 
 const DATABASE = "ic-blob-storage-transfer-v1";
@@ -13,9 +14,7 @@ async function configuration(input) {
   const { gateway, project, bucket } = providerBinding({
     gateway: input.gateway, owner: issuer, project: input.project, bucket: input.bucket,
   });
-  if (!(input.rootKey instanceof Uint8Array) || !(input.rootKey.buffer instanceof ArrayBuffer)
-      || input.rootKey.length < 1 || input.rootKey.length > 1024) throw new TypeError("Invalid trust root");
-  const rootKey = new Uint8Array(input.rootKey);
+  const rootKey = copyBytes(input.rootKey, 1024);
   return { version: 1, issuer, gateway, project, bucket,
     trustRootSha256: await sha256(rootKey) };
 }

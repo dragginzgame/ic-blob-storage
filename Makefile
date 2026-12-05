@@ -104,11 +104,11 @@ browser-tools-check:
 test-browser-runtime: toko-tooling-check
 	BROWSER="$(BROWSER)" node clients/browser/tests/runtime.js
 
-test-browser-application: build-callback-probe build-cli build-reference-app
+test-browser-application: artifacts-callbacks
 	@test -n "$(BROWSER)" || { printf '%s\n' 'Set BROWSER to an absolute Chromium executable path.' >&2; exit 1; }
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test callbacks -- -D warnings
-	@probe="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "ic_blob_storage_callback_probe") | .filenames[] | select(endswith(".wasm"))] | if length == 1 then .[0] else error("expected one callback probe artifact") end' target/blob-callback-probe-artifacts.jsonl)" && \
-	  cli="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "blob" and .executable != null) | .executable] | if length == 1 then .[0] else error("expected one Blob CLI artifact") end' target/blob-cli-artifacts.jsonl)" && \
+	@probe="$$($(call product_wasm,ic_blob_storage_callback_probe,target/blob-callback-probe-artifacts.jsonl))" && \
+	  cli="$$($(cli_executable))" && \
 	  app="$$($(call product_wasm,ic_blob_storage_reference_app,target/blob-reference-app-artifacts.jsonl))" && \
 	  BROWSER="$(BROWSER)" BLOB_CALLBACK_PROBE="$$probe" BLOB_CLI="$$cli" BLOB_REFERENCE_APP="$$app" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test callbacks browser_publication_and_late_read_use_the_real_catalog -- --ignored
 
@@ -140,11 +140,23 @@ build-host: clippy-host
 	@mkdir -p target
 	CARGO_BUILD_WARNINGS=deny cargo build --locked -p ic-blob-storage-canister --target wasm32-unknown-unknown --release --message-format=json > target/blob-wasm-artifacts.jsonl
 
-test-standalone: build-host qualification-tooling-check
+# Shared by standalone suite setup and batched release preparation.
+# Release preparation already covers CLI lint in its native checks.
+suite_cli_build := build-cli
+.PHONY: artifacts-standalone artifacts-capacity artifacts-signed artifacts-application artifacts-management artifacts-endpoints artifacts-callbacks artifacts-enrollment
+artifacts-standalone artifacts-capacity artifacts-signed: build-host
+artifacts-application: build-host build-reference-app $(suite_cli_build)
+artifacts-management: build-host $(suite_cli_build)
+artifacts-endpoints: build-host build-reply-probe
+artifacts-callbacks: build-callback-probe $(suite_cli_build) build-reference-app
+artifacts-enrollment: build-enrollment-probe build-host
+
+test-standalone: artifacts-standalone qualification-tooling-check
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test standalone -- -D warnings
 	$(MAKE) --no-print-directory installed-standalone
 
 # Resolve the exact release artifact Cargo reported, including with CARGO_TARGET_DIR.
+cli_executable = jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "blob" and .executable != null) | .executable] | if length == 1 then .[0] else error("expected one Blob CLI artifact") end' target/blob-cli-artifacts.jsonl
 product_wasm = jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "$(1)") | .filenames[] | select(endswith(".wasm"))] | if length == 1 then .[0] else error("expected one $(1) Wasm artifact") end' "$(2)"
 
 .PHONY: check-callable-api
@@ -158,7 +170,7 @@ installed-standalone:
 	@wasm="$$($(call product_wasm,ic_blob_storage_canister,target/blob-wasm-artifacts.jsonl))" && \
 	  BLOB_WASM="$$wasm" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test standalone
 
-test-capacity: build-host qualification-tooling-check
+test-capacity: artifacts-capacity qualification-tooling-check
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test capacity -- -D warnings
 	$(MAKE) --no-print-directory installed-capacity
 
@@ -166,7 +178,7 @@ installed-capacity:
 	@wasm="$$($(call product_wasm,ic_blob_storage_canister,target/blob-wasm-artifacts.jsonl))" && \
 	  BLOB_WASM="$$wasm" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test capacity -- --nocapture
 
-test-signed: build-host qualification-tooling-check
+test-signed: artifacts-signed qualification-tooling-check
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test signed -- -D warnings
 	$(MAKE) --no-print-directory installed-signed
 
@@ -179,14 +191,14 @@ build-reference-app: toko-tooling-check
 	@mkdir -p target
 	CARGO_BUILD_WARNINGS=deny cargo build --locked -p ic-blob-storage-reference-app --target wasm32-unknown-unknown --release --message-format=json > target/blob-reference-app-artifacts.jsonl
 
-test-application: build-host build-reference-app build-cli qualification-tooling-check
+test-application: artifacts-application qualification-tooling-check
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test application -- -D warnings
 	$(MAKE) --no-print-directory installed-application
 
 installed-application:
 	@wasm="$$($(call product_wasm,ic_blob_storage_canister,target/blob-wasm-artifacts.jsonl))" && \
 	  app="$$($(call product_wasm,ic_blob_storage_reference_app,target/blob-reference-app-artifacts.jsonl))" && \
-	  cli="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "blob" and .executable != null) | .executable] | if length == 1 then .[0] else error("expected one Blob CLI artifact") end' target/blob-cli-artifacts.jsonl)" && \
+	  cli="$$($(cli_executable))" && \
 	  BLOB_WASM="$$wasm" BLOB_REFERENCE_APP="$$app" BLOB_CLI="$$cli" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test application
 
 blob: build-cli
@@ -210,15 +222,15 @@ build-callback-probe: qualification-tooling-check
 	@mkdir -p target
 	CARGO_BUILD_WARNINGS=deny cargo build --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-callback-probe --target wasm32-unknown-unknown --release --message-format=json > target/blob-callback-probe-artifacts.jsonl
 
-test-callbacks: build-callback-probe build-cli build-reference-app
+test-callbacks: artifacts-callbacks
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked -p ic-blob-storage --lib --tests -- -D warnings
 	CARGO_BUILD_WARNINGS=deny cargo test --locked -p ic-blob-storage --lib local::persistence::callbacks
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test callbacks -- -D warnings
 	$(MAKE) --no-print-directory installed-callbacks
 
 installed-callbacks:
-	@probe="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "ic_blob_storage_callback_probe") | .filenames[] | select(endswith(".wasm"))] | if length == 1 then .[0] else error("expected one callback probe artifact") end' target/blob-callback-probe-artifacts.jsonl)" && \
-	  cli="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "blob" and .executable != null) | .executable] | if length == 1 then .[0] else error("expected one Blob CLI artifact") end' target/blob-cli-artifacts.jsonl)" && \
+	@probe="$$($(call product_wasm,ic_blob_storage_callback_probe,target/blob-callback-probe-artifacts.jsonl))" && \
+	  cli="$$($(cli_executable))" && \
 	  app="$$($(call product_wasm,ic_blob_storage_reference_app,target/blob-reference-app-artifacts.jsonl))" && \
 	  BLOB_CALLBACK_PROBE="$$probe" BLOB_CLI="$$cli" BLOB_REFERENCE_APP="$$app" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test callbacks
 
@@ -227,33 +239,33 @@ build-enrollment-probe: qualification-tooling-check
 	@mkdir -p target
 	CARGO_BUILD_WARNINGS=deny cargo build --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-enrollment-probe --target wasm32-unknown-unknown --release --message-format=json > target/blob-enrollment-probe-artifacts.jsonl
 
-test-enrollment: build-enrollment-probe build-host
+test-enrollment: artifacts-enrollment
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-enrollment-probe --lib --tests --examples -- -D warnings
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test enrollment -- -D warnings
 	$(MAKE) --no-print-directory installed-enrollment
 
 installed-enrollment:
 	CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-enrollment-probe --lib --example enrollment
-	@probe="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "ic_blob_storage_enrollment_probe") | .filenames[] | select(endswith(".wasm"))] | if length == 1 then .[0] else error("expected one enrollment probe artifact") end' target/blob-enrollment-probe-artifacts.jsonl)" && \
+	@probe="$$($(call product_wasm,ic_blob_storage_enrollment_probe,target/blob-enrollment-probe-artifacts.jsonl))" && \
 	  wasm="$$($(call product_wasm,ic_blob_storage_canister,target/blob-wasm-artifacts.jsonl))" && \
 	  BLOB_ENROLLMENT_PROBE="$$probe" BLOB_WASM="$$wasm" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test enrollment
 
-test-endpoints: build-host build-reply-probe
+test-endpoints: artifacts-endpoints
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test endpoints -- -D warnings
 	$(MAKE) --no-print-directory installed-endpoints
 
 installed-endpoints:
 	@wasm="$$($(call product_wasm,ic_blob_storage_canister,target/blob-wasm-artifacts.jsonl))" && \
-	  probe="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "ic_blob_storage_reply_probe") | .filenames[] | select(endswith(".wasm"))] | if length == 1 then .[0] else error("expected one reply probe artifact") end' target/blob-reply-probe-artifacts.jsonl)" && \
+	  probe="$$($(call product_wasm,ic_blob_storage_reply_probe,target/blob-reply-probe-artifacts.jsonl))" && \
 	  BLOB_WASM="$$wasm" BLOB_REPLY_PROBE="$$probe" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test endpoints
 
-test-management: build-host build-cli qualification-tooling-check
+test-management: artifacts-management qualification-tooling-check
 	CARGO_BUILD_WARNINGS=deny cargo clippy --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test management -- -D warnings
 	$(MAKE) --no-print-directory installed-management
 
 installed-management:
 	@wasm="$$($(call product_wasm,ic_blob_storage_canister,target/blob-wasm-artifacts.jsonl))" && \
-	  cli="$$(jq -ser '[.[] | select(.reason == "compiler-artifact" and .target.name == "blob" and .executable != null) | .executable] | if length == 1 then .[0] else error("expected one Blob CLI artifact") end' target/blob-cli-artifacts.jsonl)" && \
+	  cli="$$($(cli_executable))" && \
 	  BLOB_WASM="$$wasm" BLOB_CLI="$$cli" BLOB_TEST_SERVER="$(CURDIR)/.tools/blob-test-server" CARGO_BUILD_WARNINGS=deny cargo test --locked --manifest-path qualification/Cargo.toml -p ic-blob-storage-tests --test management
 
 example-local:

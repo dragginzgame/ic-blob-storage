@@ -334,7 +334,7 @@ fn read(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
 }
 
 impl Context {
-    fn new(target: Target) -> Result<Self, String> {
+    fn new(target: &Target) -> Result<Self, String> {
         let Target {
             url,
             canister,
@@ -345,10 +345,10 @@ impl Context {
             wasm,
             state_version,
         } = target;
-        if overview::is_special_principal(canister) {
+        if overview::is_special_principal(*canister) {
             return Err("expected an installed Blob canister".into());
         }
-        let installation_bytes = read(&installation, RPC_LIMITS.bytes)?;
+        let installation_bytes = read(installation, RPC_LIMITS.bytes)?;
         let configuration: Installation = ic_blob_storage_wire::frame::decode(
             &installation_bytes,
             ic_wire::Encoding::Frame {
@@ -358,23 +358,23 @@ impl Context {
             RPC_LIMITS,
         )
         .map_err(|_| "invalid expected installation frame")?;
-        let pem = read(&identity, 16 * 1024)?;
-        let wasm_hash = Sha256::digest(read(&wasm, 16 * 1024 * 1024)?).into();
-        let key = read(&root_key, 1024)?;
+        let pem = read(identity, 16 * 1024)?;
+        let wasm_hash = Sha256::digest(read(wasm, 16 * 1024 * 1024)?).into();
+        let key = read(root_key, 1024)?;
         let root_hash = Sha256::digest(&key).into();
-        let client = Client::new(url.as_str(), key, root_subnet, Some(&pem))?;
+        let client = Client::new(url.as_str(), key, *root_subnet, Some(&pem))?;
         if client.principal() != configuration.manager {
             return Err("identity does not match the expected manager".into());
         }
 
         Ok(Self {
             client,
-            url: url.into(),
-            canister,
+            url: url.to_string(),
+            canister: *canister,
             configuration,
             wasm_hash,
             root_hash,
-            state_version,
+            state_version: *state_version,
         })
     }
 
@@ -449,222 +449,151 @@ async fn run(command: Command) -> Result<String, String> {
 }
 
 async fn run_maintenance(command: MaintenanceCommand) -> Result<String, String> {
-    match command {
+    enum Action {
+        Prepare(std::num::NonZeroU64),
+        Dispatch { custody: PathBuf, checkout: PathBuf },
+        Observe,
+    }
+    enum Stage {
+        Drain(Target, PathBuf),
+        Stop(Target, PathBuf),
+        Upgrade(UpgradeInput),
+        Start(StartInput),
+        Activate(ActivationInput),
+    }
+    let (stage, action) = match command {
         MaintenanceCommand::Inspect(target) => {
-            let view = Context::new(target)?.inspect().await?;
-            Ok(format!(
+            let view = Context::new(&target)?.inspect().await?;
+            return Ok(format!(
                 "Inspection matched: installation={} state_version={} attempt={} active={}\nAuthenticated observations only; no continuity or activation approval.",
                 view.installation,
                 view.state_version,
                 view.maintenance.attempt,
                 view.maintenance.active
-            ))
+            ));
         }
         MaintenanceCommand::PrepareDrain {
             target,
             record,
             attempt,
-        } => {
-            management::prepare(
-                &Context::new(target)?,
-                &record,
-                attempt.get(),
-                management::Operation::Drain,
-            )
-            .await
-        }
-        MaintenanceCommand::ObserveDrain { target, record } => {
-            management::observe(
-                &Context::new(target)?,
-                &record,
-                management::Operation::Drain,
-            )
-            .await
-        }
+        } => (Stage::Drain(target, record), Action::Prepare(attempt)),
         MaintenanceCommand::DispatchDrain {
             target,
             record,
             custody,
             checkout,
-        } => {
-            management::admit_tooling(&checkout).await?;
-            management::dispatch(
-                &Context::new(target)?,
-                &record,
-                &custody,
-                management::Operation::Drain,
-            )
-            .await
+        } => (
+            Stage::Drain(target, record),
+            Action::Dispatch { custody, checkout },
+        ),
+        MaintenanceCommand::ObserveDrain { target, record } => {
+            (Stage::Drain(target, record), Action::Observe)
         }
         MaintenanceCommand::PrepareStop {
             target,
             record,
             attempt,
-        } => {
-            management::prepare(
-                &Context::new(target)?,
-                &record,
-                attempt.get(),
-                management::Operation::Stop,
-            )
-            .await
-        }
+        } => (Stage::Stop(target, record), Action::Prepare(attempt)),
         MaintenanceCommand::DispatchStop {
             target,
             record,
             custody,
             checkout,
-        } => {
-            management::admit_tooling(&checkout).await?;
-            management::dispatch(
-                &Context::new(target)?,
-                &record,
-                &custody,
-                management::Operation::Stop,
-            )
-            .await
-        }
+        } => (
+            Stage::Stop(target, record),
+            Action::Dispatch { custody, checkout },
+        ),
         MaintenanceCommand::ObserveStop { target, record } => {
-            management::observe(&Context::new(target)?, &record, management::Operation::Stop).await
+            (Stage::Stop(target, record), Action::Observe)
         }
         MaintenanceCommand::PrepareUpgrade { input, attempt } => {
-            let wasm = read(&input.next_wasm, 1024 * 1024)?;
-            management::prepare(
-                &Context::new(input.target)?,
-                &input.record,
-                attempt.get(),
-                management::Operation::Upgrade {
-                    wasm: &wasm,
-                    stop_record: &input.stop_record,
-                },
-            )
-            .await
+            (Stage::Upgrade(input), Action::Prepare(attempt))
         }
         MaintenanceCommand::DispatchUpgrade {
             input,
             custody,
             checkout,
-        } => {
-            management::admit_tooling(&checkout).await?;
-            let wasm = read(&input.next_wasm, 1024 * 1024)?;
-            management::dispatch(
-                &Context::new(input.target)?,
-                &input.record,
-                &custody,
-                management::Operation::Upgrade {
-                    wasm: &wasm,
-                    stop_record: &input.stop_record,
-                },
-            )
-            .await
-        }
-        MaintenanceCommand::ObserveUpgrade(input) => {
-            let wasm = read(&input.next_wasm, 1024 * 1024)?;
-            management::observe(
-                &Context::new(input.target)?,
-                &input.record,
-                management::Operation::Upgrade {
-                    wasm: &wasm,
-                    stop_record: &input.stop_record,
-                },
-            )
-            .await
-        }
+        } => (
+            Stage::Upgrade(input),
+            Action::Dispatch { custody, checkout },
+        ),
+        MaintenanceCommand::ObserveUpgrade(input) => (Stage::Upgrade(input), Action::Observe),
         MaintenanceCommand::PrepareStart { input, attempt } => {
-            let wasm = read(&input.upgrade.next_wasm, 1024 * 1024)?;
-            management::prepare(
-                &Context::new(input.upgrade.target)?,
-                &input.upgrade.record,
-                attempt.get(),
-                management::Operation::Start {
-                    wasm: &wasm,
-                    stop_record: &input.upgrade.stop_record,
-                    upgrade_record: &input.upgrade_record,
-                },
-            )
-            .await
+            (Stage::Start(input), Action::Prepare(attempt))
         }
         MaintenanceCommand::DispatchStart {
             input,
             custody,
             checkout,
-        } => {
-            management::admit_tooling(&checkout).await?;
-            let wasm = read(&input.upgrade.next_wasm, 1024 * 1024)?;
-            management::dispatch(
-                &Context::new(input.upgrade.target)?,
-                &input.upgrade.record,
-                &custody,
-                management::Operation::Start {
-                    wasm: &wasm,
-                    stop_record: &input.upgrade.stop_record,
-                    upgrade_record: &input.upgrade_record,
-                },
-            )
-            .await
-        }
-        MaintenanceCommand::ObserveStart(input) => {
-            let wasm = read(&input.upgrade.next_wasm, 1024 * 1024)?;
-            management::observe(
-                &Context::new(input.upgrade.target)?,
-                &input.upgrade.record,
-                management::Operation::Start {
-                    wasm: &wasm,
-                    stop_record: &input.upgrade.stop_record,
-                    upgrade_record: &input.upgrade_record,
-                },
-            )
-            .await
-        }
+        } => (Stage::Start(input), Action::Dispatch { custody, checkout }),
+        MaintenanceCommand::ObserveStart(input) => (Stage::Start(input), Action::Observe),
         MaintenanceCommand::PrepareActivate { input, attempt } => {
-            let wasm = read(&input.start.upgrade.next_wasm, 1024 * 1024)?;
-            management::prepare(
-                &Context::new(input.start.upgrade.target)?,
-                &input.start.upgrade.record,
-                attempt.get(),
-                management::Operation::Activate {
-                    wasm: &wasm,
-                    stop_record: &input.start.upgrade.stop_record,
-                    upgrade_record: &input.start.upgrade_record,
-                    start_record: &input.start_record,
-                },
-            )
-            .await
+            (Stage::Activate(input), Action::Prepare(attempt))
         }
         MaintenanceCommand::DispatchActivate {
             input,
             custody,
             checkout,
-        } => {
-            management::admit_tooling(&checkout).await?;
-            let wasm = read(&input.start.upgrade.next_wasm, 1024 * 1024)?;
-            management::dispatch(
-                &Context::new(input.start.upgrade.target)?,
+        } => (
+            Stage::Activate(input),
+            Action::Dispatch { custody, checkout },
+        ),
+        MaintenanceCommand::ObserveActivate(input) => (Stage::Activate(input), Action::Observe),
+    };
+    if let Action::Dispatch { checkout, .. } = &action {
+        management::admit_tooling(checkout).await?;
+    }
+    use management::Operation;
+    let wasm;
+    let (target, record, operation) = match &stage {
+        Stage::Drain(target, record) => (target, record, Operation::Drain),
+        Stage::Stop(target, record) => (target, record, Operation::Stop),
+        Stage::Upgrade(input) => {
+            wasm = read(&input.next_wasm, 1024 * 1024)?;
+            (
+                &input.target,
+                &input.record,
+                Operation::Upgrade {
+                    wasm: &wasm,
+                    stop_record: &input.stop_record,
+                },
+            )
+        }
+        Stage::Start(input) => {
+            wasm = read(&input.upgrade.next_wasm, 1024 * 1024)?;
+            (
+                &input.upgrade.target,
+                &input.upgrade.record,
+                Operation::Start {
+                    wasm: &wasm,
+                    stop_record: &input.upgrade.stop_record,
+                    upgrade_record: &input.upgrade_record,
+                },
+            )
+        }
+        Stage::Activate(input) => {
+            wasm = read(&input.start.upgrade.next_wasm, 1024 * 1024)?;
+            (
+                &input.start.upgrade.target,
                 &input.start.upgrade.record,
-                &custody,
-                management::Operation::Activate {
+                Operation::Activate {
                     wasm: &wasm,
                     stop_record: &input.start.upgrade.stop_record,
                     upgrade_record: &input.start.upgrade_record,
                     start_record: &input.start_record,
                 },
             )
-            .await
         }
-        MaintenanceCommand::ObserveActivate(input) => {
-            let wasm = read(&input.start.upgrade.next_wasm, 1024 * 1024)?;
-            management::observe(
-                &Context::new(input.start.upgrade.target)?,
-                &input.start.upgrade.record,
-                management::Operation::Activate {
-                    wasm: &wasm,
-                    stop_record: &input.start.upgrade.stop_record,
-                    upgrade_record: &input.start.upgrade_record,
-                    start_record: &input.start_record,
-                },
-            )
-            .await
+    };
+    let context = Context::new(target)?;
+    match action {
+        Action::Prepare(attempt) => {
+            management::prepare(&context, record, attempt.get(), operation).await
         }
+        Action::Dispatch { custody, .. } => {
+            management::dispatch(&context, record, &custody, operation).await
+        }
+        Action::Observe => management::observe(&context, record, operation).await,
     }
 }
 
@@ -673,27 +602,14 @@ async fn main() -> ExitCode {
     let command = Cli::from_arg_matches(&help_command().get_matches())
         .unwrap_or_else(|error| error.exit())
         .command;
-    let read_only = matches!(
-        command,
-        Command::Overview(_)
-            | Command::Application(_)
-            | Command::Provider(_)
-            | Command::Certificate(CertificateCommand::Recover(_) | CertificateCommand::Prepare(_))
-            | Command::Transfer(_)
-    );
-
-    match tokio::time::timeout(Duration::from_secs(45), run(command)).await {
-        Ok(Ok(message)) => {
+    let result = tokio::time::timeout(Duration::from_secs(45), run(command)).await
+        .unwrap_or_else(|_| Err("command timed out; if dispatch was requested, preserve custody and observe the original request before taking further action".into()));
+    match result {
+        Ok(message) => {
             println!("{message}");
             ExitCode::SUCCESS
         }
-        result => {
-            let message = match result {
-                Ok(Err(message)) => message,
-                Err(_) if read_only => "inspection timed out; storage is unknown; no mutation was submitted".into(),
-                Err(_) => "operation timed out; dispatch may have occurred. Preserve custody and observe the original request; do not resubmit".into(),
-                Ok(Ok(_)) => unreachable!(),
-            };
+        Err(message) => {
             eprintln!("Command failed: {message}");
             ExitCode::FAILURE
         }

@@ -26,6 +26,13 @@ pub(crate) fn now() -> Result<u64, String> {
         .map_err(|_| "local clock exceeds timestamp range".into())
 }
 
+pub(crate) fn require_unexpired(expiry: u64) -> Result<(), String> {
+    if expiry <= now()? {
+        return Err("original request expired; preserve custody, never renew or reprepare".into());
+    }
+    Ok(())
+}
+
 pub(crate) fn policy(historical: bool) -> Result<TimePolicy, String> {
     let reference_ns = now()?;
     let certificate = TimeWindow {

@@ -93,35 +93,36 @@ impl State {
     }
 
     pub fn view(&self, caller: Principal, id: std::num::NonZeroU128) -> Result<DraftView, Error> {
+        let index = self.owned_index(caller, id)?;
+        Ok(self.record.drafts[index].clone())
+    }
+
+    fn owned_index(&self, caller: Principal, id: std::num::NonZeroU128) -> Result<usize, Error> {
         self.user(caller)?;
-        let draft = self
+        let index = self
             .record
             .drafts
             .iter()
-            .find(|draft| draft.input.id == id)
+            .position(|draft| draft.input.id == id)
             .ok_or(Error::Unknown)?;
-        if draft.uploader != caller {
+        if self.record.drafts[index].uploader != caller {
             return Err(Error::Denied);
         }
-
-        Ok(draft.clone())
+        Ok(index)
     }
 
     pub fn save(&mut self, caller: Principal, input: DraftInput) -> Result<DraftView, Error> {
-        self.user(caller)?;
-        if self
-            .record
-            .drafts
-            .iter()
-            .any(|draft| draft.input.id == input.id)
-        {
-            let draft = self.view(caller, input.id)?;
-
-            return if draft.input == input {
-                Ok(draft)
-            } else {
-                Err(Error::Conflict)
-            };
+        match self.owned_index(caller, input.id) {
+            Ok(index) => {
+                let draft = &self.record.drafts[index];
+                return if draft.input == input {
+                    Ok(draft.clone())
+                } else {
+                    Err(Error::Conflict)
+                };
+            }
+            Err(Error::Unknown) => {}
+            Err(error) => return Err(error),
         }
         validate_input(&input)?;
         if self.record.drafts.len() == 16 {
@@ -143,7 +144,8 @@ impl State {
         caller: Principal,
         id: std::num::NonZeroU128,
     ) -> Result<DraftView, Error> {
-        let draft = self.view(caller, id)?;
+        let index = self.owned_index(caller, id)?;
+        let draft = &self.record.drafts[index];
         if matches!(draft.phase, Phase::Cancelled | Phase::Cleaned) {
             return Err(Error::Cancelled);
         }
@@ -155,9 +157,7 @@ impl State {
         }) {
             return Err(Error::Conflict);
         }
-        self.set_phase(id, Phase::Published);
-
-        self.view(caller, id)
+        Ok(self.set_phase(index, Phase::Published))
     }
 
     pub fn cancel(
@@ -165,12 +165,12 @@ impl State {
         caller: Principal,
         id: std::num::NonZeroU128,
     ) -> Result<DraftView, Error> {
-        let draft = self.view(caller, id)?;
-        if draft.phase != Phase::Cleaned {
-            self.set_phase(id, Phase::Cancelled);
+        let index = self.owned_index(caller, id)?;
+        let draft = &self.record.drafts[index];
+        if draft.phase == Phase::Cleaned {
+            return Ok(draft.clone());
         }
-
-        self.view(caller, id)
+        Ok(self.set_phase(index, Phase::Cancelled))
     }
 
     pub fn cleaned(
@@ -178,11 +178,10 @@ impl State {
         caller: Principal,
         id: std::num::NonZeroU128,
     ) -> Result<DraftView, Error> {
-        let draft = self.view(caller, id)?;
+        let index = self.owned_index(caller, id)?;
+        let draft = &self.record.drafts[index];
         assert!(matches!(draft.phase, Phase::Cancelled | Phase::Cleaned));
-        self.set_phase(id, Phase::Cleaned);
-
-        self.view(caller, id)
+        Ok(self.set_phase(index, Phase::Cleaned))
     }
 
     fn user(&self, caller: Principal) -> Result<(), Error> {
@@ -193,14 +192,10 @@ impl State {
         }
     }
 
-    fn set_phase(&mut self, id: std::num::NonZeroU128, phase: Phase) {
-        self.record
-            .drafts
-            .iter_mut()
-            .find(|draft| draft.input.id == id)
-            .unwrap()
-            .phase = phase;
+    fn set_phase(&mut self, index: usize, phase: Phase) -> DraftView {
+        self.record.drafts[index].phase = phase;
         self.persist();
+        self.record.drafts[index].clone()
     }
 
     fn persist(&mut self) {

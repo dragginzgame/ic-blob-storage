@@ -1,4 +1,5 @@
 // Experimental Caffeine transfer boundary. No IC calls, storage engine or replay.
+import { copyBytes, hashText, sha256 } from "./bytes.js";
 import { endpoint, providerBinding } from "./binding.js";
 
 const CHUNK_BYTES = 1024 * 1024;
@@ -17,14 +18,6 @@ export class TransferError extends Error {
   }
 }
 
-function copyBytes(value, maximum) {
-  if (!(value instanceof Uint8Array) || !(value.buffer instanceof ArrayBuffer)
-      || value.byteLength === 0 || value.byteLength > maximum) {
-    throw new TypeError("Expected bounded, nonempty, non-shared Uint8Array bytes");
-  }
-  return new Uint8Array(value);
-}
-
 async function digest(prefix, ...parts) {
   const domain = encoder.encode(prefix);
   const bytes = new Uint8Array(domain.length + parts.reduce((n, part) => n + part.length, 0));
@@ -35,10 +28,6 @@ async function digest(prefix, ...parts) {
     offset += part.length;
   }
   return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-}
-
-function hashText(bytes) {
-  return `sha256:${Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
 async function parent(left, right) {
@@ -151,7 +140,7 @@ export async function readVerified(url, declaration, options = {}) {
   const response = await abortable(Promise.resolve(transport(target, {
     method: "GET", signal, redirect: "error", credentials: "omit", cache: "no-store",
   })), signal);
-  return verifyRead(response, original, { signal });
+  return verifyResponse(response, original, signal);
 }
 
 /**
@@ -161,9 +150,11 @@ export async function readVerified(url, declaration, options = {}) {
  * not future availability or permission to publish an application catalog entry.
  */
 export async function verifyRead(response, declaration, options = {}) {
-  const { root, bytes: length, headers } = readDeclaration(declaration);
+  return verifyResponse(response, readDeclaration(declaration), deadline(options));
+}
+
+async function verifyResponse(response, { root, bytes: length, headers }, signal) {
   const contentType = headers[1].slice("Content-Type: ".length);
-  const signal = deadline(options);
   signal.throwIfAborted();
   if (response.status !== 200 || response.redirected || !response.body) {
     await abortable(Promise.resolve(response.body?.cancel()), signal);
@@ -229,7 +220,7 @@ export async function prepare(source, { contentType = "application/octet-stream"
     let stage = "claim", chunkIndex = null, possibleExposure = false, acknowledged = 0;
     try {
       signal.throwIfAborted();
-      const certificateSha256 = hashText(await digest("", certificate));
+      const certificateSha256 = await sha256(certificate);
       const plan = Object.freeze({ ...target, declaration, certificateSha256 });
       signal.throwIfAborted();
       if (await abortable(Promise.resolve(claim(plan, signal)), signal) !== true) {

@@ -16,14 +16,11 @@ enrollment=false
 while IFS= read -r suite; do
     case "$suite" in
         check-qualification) full_lint=true; continue ;;
-        installed-standalone|installed-capacity|installed-signed) goals+=(build-host) ;;
-        installed-endpoints) goals+=(build-host build-reply-probe) ;;
-        installed-application) goals+=(build-host build-reference-app artifact-cli) ;;
-        installed-enrollment) goals+=(build-enrollment-probe build-host); enrollment=true ;;
-        installed-callbacks) goals+=(build-callback-probe artifact-cli build-reference-app) ;;
-        installed-management) goals+=(build-host artifact-cli) ;;
+        installed-enrollment) enrollment=true ;;
+        installed-standalone|installed-capacity|installed-signed|installed-endpoints|installed-application|installed-callbacks|installed-management) ;;
         *) exit 2 ;;
     esac
+    goals+=("artifacts-${suite#installed-}")
     tests+=(--test "${suite#installed-}")
 done <<< "$required"
 [[ ${#goals[@]} -gt 0 ]]
@@ -36,4 +33,4 @@ if [[ "$full_lint" == false ]]; then
             -p ic-blob-storage-enrollment-probe --lib --tests --examples -- -D warnings
     fi
 fi
-make --no-print-directory prepare-test-server "${goals[@]}"
+make --no-print-directory suite_cli_build=artifact-cli prepare-test-server "${goals[@]}"
