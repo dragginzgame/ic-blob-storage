@@ -41,14 +41,13 @@ budget; the model's slice/work limits do not qualify an RPC decoder.
 
 ## Canic adapter handoff
 
-The composition witness embeds Blob in one application canister alongside its
-small asset catalog. Canic's adapter is implemented. Fleet-managed creation and
-maintenance remain open. This exercises the local composition
-boundary; the existing two-canister reference app remains the standalone witness.
-It does not place Blob in Fleet's management engine or make provider support a
-property of Canic. The adapter and installed witness belong in Canic; this repo
-continues to export the same library and standalone host.
-[Fleet integration evidence](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#fleet-integration-handoff--2026-11-16)
+Canic embeds Blob in an application canister alongside its asset catalog. Its
+installed named-child fleet test exercises creation, drain, stop, upgrade,
+start and activation, including recovery after a lost callback. Canic documents
+the Blob 0.118.2 service and all three mounted endpoint schemas. Whole-fleet
+configured arguments and Host-driven preservation of Root and Store records
+remain unqualified. The historical 0.100.6 catalog supplies a predecessor
+for upgrade-refusal testing. [Canic composition and fleet evidence](https://github.com/dragginzgame/canic/blob/660b80e33e807602b92e4daa7b24d26ffe7f60b0/docs/demos/blob.md)
 
 The current experimental supplier surface supports that local witness:
 
@@ -89,13 +88,9 @@ or activate Blob. The child owns one init/pre/post-upgrade sequence. An ordinary
 upgrade reopens both owners and leaves Blob drained until the current attempt is
 explicitly activated; Canic readiness cannot substitute for that service decision.
 
-The first installed Canic witness must demonstrate two users sharing an object,
-refusal of cross-user and forged application authority, atomic catalog/reference
-failure, release without harming the other reference, and stop/drain/upgrade/reopen
-with both owners preserved. Include malformed endpoint admission and stale
-activation refusal through the actual adapter. Reuse supplier unit evidence for
-unchanged algorithms; qualify composition itself in Canic. The provider journey
-and D3 completion still depend on D0 and an actual integrated transfer/read path.
+Canic owns the installed two-user catalog, rollback and lifecycle tests.
+The standalone witness is Blob's two-canister reference application. D3 still
+needs a qualified provider transfer and verified read through the composition.
 
 ## Application decisions across delayed replies
 

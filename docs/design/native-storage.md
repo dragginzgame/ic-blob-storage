@@ -8,8 +8,8 @@ enrollment probe and its original requests under their separate disposition.
 ## Artifact preparation
 
 For the OP upgrade-refusal fixture, use the prepared standalone Wasm from
-the exact 0.104.0 tag and lockfile. If rebuilding it, run that revision’s
-`make build-host` in the predecessor checkout. Its artifact record selects
+this repository’s [v0.104.0 tag](https://github.com/dragginzgame/ic-blob-storage/tree/v0.104.0)
+and lockfile. If rebuilding it, run `make build-host` in a checkout of that tag. Its artifact record selects
 the output of Storage’s prepare/admit transform. Preserve the prepared hash.
 Supply that artifact as `BLOB_OP_WASM` in the current
 [refusal test](stable-storage.md#qualification).

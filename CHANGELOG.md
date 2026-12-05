@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.118.5] - Unreleased
+
+### 🔧 Tooling
+
+- Adopt Toko Tooling 0.48.4 in both workspaces and refresh the CLI snapshot checksum.
+
+### 📦 Dependencies
+
+- Refresh both lockfiles to Storage 0.80.11, Wire 0.34.9, Platform 0.35.3,
+  Logging 0.26.7 and Metrics 0.30.30.
+
+### 📚 Documentation
+
+- Correct the Canic fleet evidence, browser upload walkthrough and historical
+  OP artifact recipe. Include all five crate READMEs and the callable API
+  guide in the documentation link check.
+- Document the Cashier audit lookup and why equal-value top-ups cannot be
+  reconciled from provider history after a lost reply.
+  [BlobStorage #17](https://github.com/dragginzgame/ic-blob-storage/issues/17)
+
 ## [0.118.4] - 2026-12-04
 
 ### 🔧 Tooling

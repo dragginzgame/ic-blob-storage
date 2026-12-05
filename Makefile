@@ -263,7 +263,7 @@ test-example-local:
 	CARGO_BUILD_WARNINGS=deny cargo test --locked -p ic-blob-storage --example local_asset
 
 documentation-links-check:
-	@find docs clients -name node_modules -prune -o -type f -name '*.md' -print0 | xargs -0 perl vendor/toko-tooling/scripts/ci/check-documentation-links.pl --root . *.md
+	@find docs clients -name node_modules -prune -o -type f -name '*.md' -print0 | xargs -0 perl vendor/toko-tooling/scripts/ci/check-documentation-links.pl --root . *.md crates/*/README.md qualification/api/README.md
 
 .NOTPARALLEL: ci
 ci:

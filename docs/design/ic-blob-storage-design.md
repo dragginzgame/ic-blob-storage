@@ -42,8 +42,10 @@ does not provide confidentiality. Private serving remains outside this release.
 2. The application authorizes a particular uploader to store a particular file,
    within an expiry and quota. The service reserves capacity before granting
    externally usable upload authority.
-3. The client obtains that authority and uploads directly through the selected
-   Caffeine SDK. Interrupted work retains its original upload identity.
+3. The [Blob browser client](../../clients/browser/README.md) accepts the original
+   authenticated proof. The caller durably claims that transfer before the
+   client sends serial PUTs. An interrupted transfer keeps its original identity
+   and is never retried automatically.
 4. The client reads the file back and verifies content identity and length against
    its trusted original declaration. The application decides whether to publish
    its asset record.
@@ -603,7 +605,7 @@ and [post-push review](../../AGENTS.md#post-push-review-focus).
 | Catalog publication | Offline example requires verified reads; select the production application's trusted publication policy and await-safe cleanup | Integrated D1 application |
 | Supported file sizes and churn | Values derived from representative assets and measured budgets | D1 configuration, then D4 sizing |
 | Authority lifetime and closure | Qualify recovery, no-recreation rule, deletion and charge evidence; retain Closing otherwise | D0 protocol, D2 verification |
-| Lifecycle entrypoint | Guarded install and maintenance are locally qualified; production provisioning, provider-call draining and fleet integration remain open | Effect-capable D1/D2 deployment and D3 composition |
+| Lifecycle entrypoint | Guarded standalone maintenance and the named Canic child have installed witnesses. Production provisioning, provider-call draining and whole-fleet configured arguments remain open | Effect-capable D1/D2 deployment and D3 composition |
 | Sustained history | Retain finite pilot history; choose permanent stale-request refusal before any compaction | D4, before eviction |
 
 These choices can change the proposal. They are not excuses to fill in gaps with
@@ -731,9 +733,6 @@ opened or reverified. Read its LEGACY.md before separately authorized recovery.
 | `make test-application` | Durable application catalog, actual inter-canister identity, cancellation during replicated inspection, interrupted cleanup, bounded history and same-format application upgrade | Provider transfer, certificate recovery, arbitrary migration or snapshot continuity |
 | `make test-management` | Actual native custody, original-request observation, stop/upgrade/start/activation and populated state across a different artifact hash | Mainnet, macOS execution, fresh provisioning, arbitrary replacement compatibility or controller bypass |
 
-Canic's [composed witness review](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/application-boundary.md#composed-witness-reviewed--2026-11-15)
-records its adapter, embedded catalog and retained installed evidence. Canic owns
-that qualification; this repository does not duplicate its suite or claim fleet
-management is complete. Blob owns service semantics. Public provider
-and IC references establish only the specifically cited constraints. D0 remains
-open; local passing checks cannot turn historical traffic into a supported contract.
+The [Canic adapter handoff](application-boundary.md#canic-adapter-handoff)
+identifies the installed fleet journey and its remaining limits. Blob owns
+service semantics. D0 still needs live provider evidence.

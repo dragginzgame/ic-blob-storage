@@ -215,11 +215,9 @@ original result and any cycles-refunded observation available to the project.
 Use bounded `caffeine::decode_top_up_result` and keep a typed provider refusal
 distinct from transport or decoding failure. An opaque `Ok` acknowledges the
 call. Read the same owner's account separately to observe credit. After a lost
-reply, recover the original retained result if possible and consult any
-provider audit evidence that can be bound to this exact payment. A balance
-change or gateway budget alone cannot attribute credit to the attempt. Keep
-the outcome **unknown** when attribution is unavailable. A refusal or unknown
-outcome supplies no authority to retry.
+reply, recover the original attempt's retained result if possible. Otherwise
+preserve the receipt and keep further payments blocked as described under
+[lost top-up replies](#lost-top-up-replies).
 
 Classic supplies historical evidence for the project-origin call with attached
 cycles. The rewrite's pilot exercised a separate payer link. The link itself
@@ -229,6 +227,72 @@ provide no universal minimum, lifetime spending cap or successful upload
 admission. Payer selection, payment size, reserve, and any later attempt require
 the consuming application or operator's decision.
 [Supplier pilot](https://github.com/dragginzgame/ic-blob-storage/blob/5338dfed9f686c07833cffa09ceee8b8952e7365/docs/design/caffeine-contract-review.md#link-allocation-and-owner-call-witness--2026-11-15)
+
+#### Lost top-up replies
+
+On 2026-12-05 an anonymous mainnet read of `candid:service` for Cashier
+`72ch2-fiaaa-aaaar-qbsvq-cai` matched the [recorded interface](../design/caffeine-observation.json)
+byte for byte (SHA-256 `89e04a26cbdc51a7083e3eb11e20c70a04a3e8c97d796a179ec6b8abf5da0843`).
+`account_top_up_v1` accepts an optional account and target. The cycles travel
+with the call. Its success reply contains a balance and message. Project's
+payment sequence stays local. The interface exposes neither a caller-supplied
+idempotency key nor a lookup for the original call.
+
+`payment_account_audit_log_get_v1` is a query. For account inspection, select
+the explicit account, an optional event filter and a bounded page size. Start
+with an empty cursor and pass back the returned cursor with the same filter
+while `has_more` is true. The provider's retained `icfs` documentation describes
+owner or admin access to a specific account, admin access across accounts,
+and audit access for read-only delegates. The November trial observed the
+payer reading its own log. Delegate access and a read initiated by the Project
+canister remain unqualified. The CLI describes a **180-day audit retention
+window** for historical entries. Availability and completeness across that
+window have not been verified on the deployment. The provider's public billing
+guide covers the app operator's billing-period export separately.
+[CLI artifact identity and payer evidence](../design/caffeine-observation.json) ·
+[Caffeine billing guide](https://help.caffeine.ai/hc/en-us/articles/46899814512660-Understanding-Your-Balance)
+
+The CSV includes a provider sequence, timestamp, event type, account,
+counterparty, deltas, balances and success/error fields. The sequence resumes
+the log and has no documented binding to Project's payment sequence. The CLI
+describes `TopUp` as cycles sent to a canister and uses it as the default for
+older entries without an event type. A matching row cannot establish acceptance
+of an attached-cycle self-payment. An empty or expired page, an access error
+or a row showing failure cannot establish refusal of that particular call.
+
+**Equal-payment rehearsal.** A disposable fixture used two local sequences,
+41 and 42, with the same Project, Cashier, encoded arguments and 1B attachment.
+It included a separate 1B allocation modeled on retained payer row 1416836
+(`RelationshipAdd`, 1B payer debit and 1B counterparty balance). The fixture
+even granted the observer a successful incoming credit row for the payment.
+
+| Fixture history, starting at zero | Visible events in order | Closing credit |
+| --- | --- | --- |
+| 41 credited, reply lost. 42 never submitted. | Relationship allocation +1B, Project payment +1B | 2B |
+| 41 never submitted. 42 credited, reply lost. | Relationship allocation +1B, Project payment +1B | 2B |
+
+Swapping the credited sequence preserved every observed value. Identical
+provider row numbers and timestamps are possible in both histories. Even
+with the unrelated allocation identified, either local receipt could own
+the remaining credit. This fixture assumes two candidate attempts to test
+attribution. Project must continue to block a second dispatch while the first
+is pending.
+
+Only evidence bound to the original attempt can settle it. Examples are its
+retained Cashier success reply, a definitive pre-dispatch failure, or its
+original refusal with the full attached amount observed refunded. Preserve
+ambiguous callbacks and partial refunds for investigation. Keep the block
+across retries and upgrades when the original evidence is missing. Any future
+payment requires fresh creator authorization.
+
+[BlobStorage #17](https://github.com/dragginzgame/ic-blob-storage/issues/17)
+tracks the outstanding provider request for a caller-chosen idempotency key
+or recoverable receipt. The paying canister needs to look up the result after
+a lost reply using an identifier known **before** dispatch, with the payer,
+recipient, amount and credited or definitively refused outcome bound to it.
+The provider also needs to specify lookup permissions and retention.
+[Toko #214](https://github.com/dragginzgame/toko/issues/214) owns the durable
+Project receipt and the decision to release its pending-payment block.
 
 #### Evidence for a funded trial
 

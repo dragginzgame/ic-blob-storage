@@ -31,9 +31,9 @@ reset and replacement owners are outside that authority.
   accounting and unresolved exposure. [Provider contract](../design/caffeine-contract-review.md)
 - The [embedding adapter](../../crates/ic-blob-storage/README.md#embedding-the-caffeine-upload-update)
   accepted the SDK 1.1.2 request for its reserved uploader in installed qualification.
-  [Canic #133](https://github.com/dragginzgame/canic/issues/133) owns downstream schema and client adoption.
-  [Canic #12](https://github.com/dragginzgame/canic/issues/12) and [Canic #13](https://github.com/dragginzgame/canic/issues/13)
-  own fleet integration. The Canic 0.100.6 witness predates the current layout.
+  Canic documents typed endpoint schemas and an installed named-child fleet
+  creation, upgrade and callback-recovery journey. Whole-fleet configured
+  arguments and live transfer remain open. [Canic adapter handoff](../design/application-boundary.md#canic-adapter-handoff)
 - Preserve incompatible installations on their original backing and artifacts,
   and earlier certificate/transfer claims with their original CLI. The 0.103.3
   stable image, 0.104.0 OP heap and consumed probe require separate disposition.
