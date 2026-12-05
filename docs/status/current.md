@@ -25,6 +25,11 @@ reset and replacement owners are outside that authority.
 
 ## Open boundaries
 
+- Cashier still needs a receipt or idempotency key known before top-up dispatch.
+  Revisit recovery when the provider documents an attempt-specific outcome, lookup
+  permissions and retention. Until then, Project keeps ambiguous payments blocked.
+  [Lost-reply investigation and rehearsal](../operations/storage-inspection.md#lost-top-up-replies) ·
+  [Project recovery](https://github.com/dragginzgame/toko/issues/214)
 - D0 remains open for enrollment, namespace scope, enforced limits, proof
   recovery/lifetime and charge closure. D1 and D3 have partial local evidence.
   D2 still needs a positive live upload and verified read. Keep declared-byte

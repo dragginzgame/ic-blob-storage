@@ -286,6 +286,7 @@ across retries and upgrades when the original evidence is missing. Any future
 payment requires fresh creator authorization.
 
 [BlobStorage #17](https://github.com/dragginzgame/ic-blob-storage/issues/17)
+records the investigation. The [current handoff](../status/current.md#open-boundaries)
 tracks the outstanding provider request for a caller-chosen idempotency key
 or recoverable receipt. The paying canister needs to look up the result after
 a lost reply using an identifier known **before** dispatch, with the payer,
