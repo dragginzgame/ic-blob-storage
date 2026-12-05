@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.118.6] - Unreleased
+## [0.118.6] - 2026-12-05
 
 - CLI timeouts preserve uncertainty about dispatch. Maintenance commands share stage inputs across preparation, dispatch and observation.
 - Simplify upload admission and browser reads while preserving root identity, declared-byte accounting and read deadlines.
